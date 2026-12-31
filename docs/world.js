@@ -1,4 +1,4 @@
-// Sage's world: a small software 3D renderer that draws everything as dots.
+// The universe: a small software 3D renderer that draws everything as dots.
 // Solid shapes go through a z-buffer, then only their outlines are lit, the way
 // a braille-art drawing works. No libraries, no WebGL.
 (function () {
@@ -77,7 +77,7 @@
       const d = (n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / l;
       S.push(p[2] < .35 ? null : [...screen(p), 1 / p[2], max(glow, .2 + .8 * max(0, d)) * dimBy, me.uv[i], fog(p[2])]);
     }
-    const lo = V.x0, hi = V.x0 + V.w;
+    const lo = V.x0, hi = V.clip || V.x0 + V.w;
     for (let q = 0; q < me.t.length; q++) {
       const t = me.t[q], a = S[t[0]], b = S[t[1]], e = S[t[2]]; if (!a || !b || !e) continue;
       const area = (b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]); if (abs(area) < 1e-4) continue;
@@ -99,7 +99,7 @@
   }
   function dot(p, c, L = 1, f) {
     const q = view(p); if (q[2] < .5) return; const s = screen(q), x = floor(s[0]), y = floor(s[1]);
-    if (x < V.x0 || x >= V.x0 + V.w || y < 0 || y >= rows) return;
+    if (x < V.x0 || x >= (V.clip || V.x0 + V.w) || y < 0 || y >= rows) return;
     const i = y * cols + x, z = 1 / q[2]; if (z <= zb[i]) return; zb[i] = z; lum[i] = L; col[i] = c; id[i] = 0; flag[i] = FULL; fogs[i] = f == null ? fog(q[2]) : f;
   }
   const seg = (a, b, c, L, n = 30) => { for (let i = 0; i <= n; i++) dot([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n), lerp(a[2], b[2], i / n)], c, L); };
@@ -262,21 +262,30 @@
     draw(E(.1, .1, .1), at(P, 0, 1.68, .78), 1, { glow: 1 });
     head(at(P, 0, 2.5 + .02 * sin(t * 2.1), .2, s.look + sin(t * .7) * .08, s.think ? -.16 : s.talk ? sin(t * 3.4) * .05 : 0, s.think ? .16 : sin(t * .9) * .03), t, s);
   }
-  function walking(P, t, s) {
-    const g = t * 8.5, bob = abs(sin(g)) * .06;
-    draw(tube(u => [sin(t * 3 + u * 2) * .16 * u, 1.5 + bob + u * 1.5, -.95 - sin(u * 2.4) * .6], .17, .13), P, 0, C);
-    draw(E(.54, .56, 1.15), at(P, 0, 1.3 + bob, 0), 0, C);
-    for (const [x, z, f] of [[-.3, .72, 0], [.3, .72, PI], [-.3, -.72, PI], [.3, -.72, 0]]) { const L = at(P, x, 1.15 + bob, z, 0, sin(g + f) * .55); draw(E(.17, .62, .19), at(L, 0, -.5, 0), 0, C); draw(E(.18, .12, .25), at(L, 0, -1.02, .08), 0, C); }
-    head(at(P, 0, 2.12 + bob, 1.12, 0, 0, 0, .82), t, s);
+  // ---- the universe: Sage on her planet, with a spiral galaxy turning around her
+  const GALAXY = [...Array(3400)].map((_, i) => {
+    const r = 2.4 + 15 * hash(i + .1) ** .75, arm = floor(hash(i + .2) * 3) * TAU / 3, spread = (hash(i + .3) + hash(i + .4) - 1) * (1.5 / sqrt(r) + .22);
+    return [r, arm + Math.log(r) * 2.3 + spread, (hash(i + .5) - .5) * .5 * (1 + 3 / r), .3 + .7 * hash(i + .6), hash(i + .7) > .93 ? 1 : hash(i + .8) > .85 ? 2 : 5];
+  });
+  const ORBITS = [[3.7, .34, .23, 1], [5, .22, .3, 0], [6.8, .15, .26, 2], [8.9, .1, .38, 1]];
+  function universe(t) {
+    const turn = t * .035;
+    for (const [r, a, y, l, c] of GALAXY) dot([cos(a + turn) * r, y - 1.25, sin(a + turn) * r], c, l * .85, 1);
+    ORBITS.forEach(([r, speed, size, c], k) => {
+      for (let i = 0; i < 200; i++) { const a = i * TAU / 200; dot([cos(a) * r, -1.25, sin(a) * r], 3, .42, 1); }
+      const a = t * speed + k * 2.2, P = at(I, cos(a) * r, -1.25, sin(a) * r); draw(M.ball, at(P, 0, 0, 0, 0, 0, 0, size), c); if (k % 2) draw(M.thin, at(P, 0, 0, 0, 0, .35, .2, size * 1.8), 0, { glow: 1 });
+      for (let i = 1; i < 16; i++) { const b = a - i * .018 * 5 / r; dot([cos(b) * r, -1.25, sin(b) * r], 1, 1.1 - i * .06, 1); }
+    });
+    draw(E(1.75, 1.45, 1.75), at(I, 0, -1.34, 0), 0); const R = at(I, 0, -1.25, 0, 0, .05, .13); draw(M.thin, at(R, 0, 0, 0, 0, 0, 0, 2.5), 1, { glow: 1 }); draw(M.thin, at(R, 0, 0, 0, 0, 0, 0, 2.85), 0, { glow: 1 });
   }
 
-  // ---- scene and loop
-  const N = EXHIBIT.length, side = i => i % 2 ? 1 : -1;
-  const SKY = [...Array(26)].map((_, i) => [hash(i + 1) * 2.6 - 1.3, .1 + hash(i + 40) * .75, i % 6 ? 6 + hash(i + 80) * 9 : 26 + hash(i + 80) * 16, hash(i + 120) * 9]);
+  const SKY = [...Array(30)].map((_, i) => [hash(i + 1), hash(i + 40), i % 6 ? 6 + hash(i + 80) * 9 : 24 + hash(i + 80) * 14, hash(i + 120) * 9]);
+  const DUST = [...Array(420)].map((_, i) => [hash(i + 300), hash(i + 800), .14 + .4 * hash(i + 1300) ** 3]);
   window.World = function (canvas) {
     const g = canvas.getContext("2d", { alpha: false }), calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const st = { from: 0, to: 0, k: 1, dur: 1, talk: false, think: false, stereo: false, yaw: 0, pitch: 0, pad: 0, solo: false };
-    let p, dpr, atlas, cell, star, last = 0, clock = 0, pop = 9, coarse = 1, slow = 0;
+    // cx, cy, size: where Sage sits on the page, in CSS pixels. scroll moves her with the page.
+    const st = { mode: "universe", cx: 0, cy: 0, size: 300, scroll: 0, look: 0, stop: 0, turn: 0 };
+    let p, dpr, atlas, cell, star, last = 0, clock = 0, coarse = 1, slow = 0, seen = "";
     function fit() {
       dpr = min(2, devicePixelRatio || 1); const W = innerWidth, H = innerHeight; p = clamp(W / 380, 2.9, 4.6) * coarse;
       canvas.width = W * dpr; canvas.height = H * dpr; resize(Math.ceil(W / p), Math.ceil(H / p));
@@ -291,26 +300,23 @@
       const q = s.createRadialGradient(0, 0, 0, 0, 0, 26); q.addColorStop(0, "#ffffffcc"); q.addColorStop(.25, "#ffffff44"); q.addColorStop(1, "#ffffff00"); s.fillStyle = q; s.fillRect(-64, -64, 128, 128);
       s.fillStyle = "#fff"; for (let i = 0; i < 4; i++) { s.rotate(PI / 2); s.save(); s.rotate(PI / 4); s.beginPath(); s.moveTo(0, -2.6); s.quadraticCurveTo(12, -1, 62, 0); s.quadraticCurveTo(12, 1, 0, 2.6); s.fill(); s.restore(); }
     }
+    function sky(t, drift) {
+      for (const [x, y, l] of DUST) { const X = floor(x * cols), Y = floor(((y - drift * .25) % 1 + 1) % 1 * rows), i = Y * cols + X; if (!zb[i]) { zb[i] = 1e-4; id[i] = 0; flag[i] = FULL; lum[i] = l; col[i] = 5; fogs[i] = 1; } }
+      for (const [x, y, s, f] of SKY) { const X = x * cols, Y = ((y - drift * .4) % 1 + 1) % 1 * rows, i = floor(Y) * cols + floor(X); if (zb[i] < .01) sparks.push([X, Y, s, .15 + .85 * abs(sin(t * .55 + f))]); }
+    }
     function scene(t) {
-      const e = ease(st.k), pos = lerp(st.from, st.to, e), z = -pos * GAP, walk = st.k < 1, views = st.stereo ? [-.13, .13] : [0];
-      clear(); const w = floor(cols / views.length), used = rows * (1 - (st.stereo ? 0 : st.pad));
-      views.forEach((o, n) => {
-        const { yaw } = st, pitch = st.pitch - .035;
-        V = { x: o * cos(yaw), y: 2.45, z: z + 8.2, cy: cos(yaw), sy: sin(yaw), cp: cos(pitch), sp: sin(pitch), x0: n * w, w, mid: used * (st.solo ? .36 : .52), f: st.solo ? used * 1.72 : min(w * .87, used * 1.42) };
-        const bx0 = side(st.from) * 2.05, bx1 = side(st.to) * 2.05, gx = walk ? lerp(bx0, bx1, e) : bx1, back = st.to < st.from;
-        if (st.cat) { sitting(at(I, 0, 0, z + .6, st.turn || 0), t, { tail: 1, look: 0 }); return; }
-        for (let i = max(0, floor(pos) - 1); i <= min(N - 1, Math.ceil(pos) + 1); i++) {
-          if (st.solo && i !== st.to) continue; const X = st.solo ? 0 : -side(i) * 2.15, Z = -i * GAP;
-          draw(M.disc, at(I, X, .16, Z), 0); draw(M.thin, at(I, X, .28, Z, 0, 0, 0, 1.5), 1, { glow: 1 }); EXHIBIT[i](at(I, X, .34, Z), t);
-        }
-        if (!st.solo) {
-          if (walk) walking(at(I, gx, 0, z + .9, back ? .5 * -side(st.to) : PI + .55 * side(st.to)), t, {});
-          else sitting(at(I, gx, 0, z + .5, -gx * .17), t, { talk: st.talk, think: st.think, look: -gx * .06, tail: side(st.to) });
-          if (pop < .8) for (let i = 0; i < 26; i++) { const a = hash(i) * TAU, r = .4 + pop * (1.2 + 2 * hash(i + 9)); sparkAt([gx + cos(a) * r, 1.6 + sin(a) * r, z + .8], 8 + 22 * hash(i + 3), 1 - pop / .8); }
-        }
-        const nt = st.solo ? 3 : t; network(pos, nt, st.think); landscape(nt, st.solo ? 0 : gx, z);
-        for (const [a, b, s, f] of SKY) { const x = V.x0 + V.w / 2 + Math.tan(clamp(a - st.yaw, -1.4, 1.4)) * V.f, y = V.mid - (b + st.pitch) * V.f; if (x > V.x0 && x < V.x0 + V.w && y > 0 && y < rows && !zb[floor(y) * cols + floor(x)]) sparks.push([x, y, s, .25 + .75 * abs(sin(nt * .55 + f))]); }
-      });
+      clear(); const flat = { cy: 1, sy: 0, x0: 0, w: cols, x: 0 };
+      if (st.mode === "universe") {
+        const f = st.size / p * 9 / 4.1, pitch = -.3, mid = (st.cy - st.scroll) / p;
+        V = { ...flat, x: 0, y: 4.1, z: 9, cp: cos(pitch), sp: sin(pitch), mid: mid - f * .055, f, w: 2 * st.cx / p };   // centred on cx
+        const full = cols; if (mid > -rows) { V.w = 2 * floor(st.cx / p); V.clip = full; sitting(at(I, 0, 0, 0, -.12), t, { tail: 1, look: st.look }); universe(t); }
+        sky(t, st.scroll / innerHeight);
+      } else {
+        const solo = st.mode === "solo", z = solo ? -st.stop * GAP : 0, pitch = -.035;
+        V = { ...flat, y: 2.45, z: z + 8.2, cp: cos(pitch), sp: sin(pitch), mid: rows * (solo ? .37 : .55), f: solo ? rows * 1.66 : min(cols * .87, rows * 1.5) };
+        if (!solo) sitting(at(I, 0, 0, .6, st.turn), t, { tail: 1, look: 0 });
+        else { draw(M.disc, at(I, 0, .16, z), 0); draw(M.thin, at(I, 0, .28, z, 0, 0, 0, 1.5), 1, { glow: 1 }); EXHIBIT[st.stop](at(I, 0, .34, z), t); network(st.stop, 3, false); landscape(3, 0, z); }
+      }
       outline(t);
     }
     // Dots sit in pairs of four, like braille characters.
@@ -319,21 +325,17 @@
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, canvas.width, canvas.height);
       for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) { const v = lum[i]; if (v < .04) continue; g.drawImage(atlas, clamp(Math.ceil(v * LEVELS), 1, LEVELS) * cell, col[i] * cell, cell, cell, X(x) * dpr - cell / 2, Y(y) * dpr - cell / 2, cell, cell); }
       for (const [x, y, s, a] of sparks) { const S = s * 2 * dpr; g.globalAlpha = clamp(a, 0, 1); g.drawImage(star, X(x) * dpr - S / 2, Y(y) * dpr - S / 2, S, S); }
-      g.globalAlpha = 1; if (st.stereo) { g.fillStyle = "#000"; g.fillRect(canvas.width / 2 - 3 * dpr, 0, 6 * dpr, canvas.height); }
+      g.globalAlpha = 1;
     }
     function tick(now) {
       requestAnimationFrame(tick); if (now - last < 31 || api.paused) return;
-      const dt = min(.1, (now - last) / 1000); last = now; pop += dt;
-      if (st.k < 1) { st.k = calm.matches ? 1 : min(1, st.k + dt / st.dur); if (st.k === 1) { pop = calm.matches ? 9 : 0; api.onarrive && api.onarrive(st.to); } }
-      if (calm.matches) clock = 2.2; else clock += dt;
-      if (!api.dragging) { st.yaw *= .9; st.pitch *= .9; }
+      const dt = min(.1, (now - last) / 1000); last = now; const key = [st.scroll, st.cx, st.cy, cols].join();
+      if (calm.matches) { if (key === seen) return; clock = 2.2; } else clock += dt; seen = key;
       const began = performance.now(); scene(clock); paint();
       slow = performance.now() - began > 30 ? slow + 1 : 0; if (slow > 15 && coarse < 1.4) { coarse *= 1.18; slow = 0; fit(); }   // fewer dots on slow devices
     }
     const api = {
-      state: st, dragging: false,
-      go(i) { const e = ease(st.k); if (st.k < 1) st.from = Math.round(lerp(st.from, st.to, e)); else { st.from = st.to; pop = 0; } st.to = i; st.k = i === st.from ? .999 : 0; st.dur = 1.9 + .45 * min(5, abs(i - st.from)); },
-      frame(t, set) { Object.assign(st, set); scene(t); paint(); }, start() { requestAnimationFrame(tick); }, fit,
+      state: st, frame(t, set) { Object.assign(st, set); scene(t); paint(); }, start() { requestAnimationFrame(tick); }, fit,
       dots() { const o = []; for (let i = 0; i < lum.length; i++) if (lum[i] > .04) o.push([+X(i % cols).toFixed(1), +Y(floor(i / cols)).toFixed(1), +lum[i].toFixed(2), col[i]]); return o; },
     };
     fit(); addEventListener("resize", fit); return api;

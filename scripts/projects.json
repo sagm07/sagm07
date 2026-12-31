@@ -1,0 +1,19 @@
+{
+  "main": [
+    {"slot":"a","art":"streamforge","repo":"StreamForge","name":"StreamForge","line":"Event streaming built from scratch in Java 21, with replication and leader failover.","fact":"258 tests passing","field":"Distributed systems","alt":"Three brokers pass messages; when the leader goes dark, another takes over."},
+    {"slot":"b","art":"bloop","repo":"bloop","name":"Bloop","line":"An AI agent that finds where a model fails, and why.","fact":"Metrics come from code, never the LLM","field":"AI agents","alt":"A confusion matrix as four towers, with the largest error in pink."},
+    {"slot":"c","art":"reconstruction","repo":"NeuralSceneReconstruction","name":"NeuralScene Reconstruction","line":"Turns a moving webcam into a live 3D point cloud.","fact":"Up to 2,000 features tracked per frame","field":"Computer vision","alt":"A camera circles a house and a tree, filling them in as points."},
+    {"slot":"d","art":"solaros","repo":"SolarOS","name":"SolarOS","line":"Decides when cleaning a solar farm is worth it, from NASA weather data.","fact":"XGBoost, Monte Carlo and dynamic programming","field":"Machine learning","alt":"Dust builds up on a solar panel and is wiped clean."},
+    {"slot":"e","art":"marine","repo":"marinecommand","name":"Marine Command","line":"Live vessel tracking, with geofence rules inside PostGIS.","fact":"Saves every alert before sending it","field":"Real-time systems","alt":"A ship crosses its safe zone and an alarm lights up."},
+    {"slot":"f","art":"4thrv","repo":"4thrv.ai","name":"4thrv.ai","line":"A study companion that adapts when practice turns into stress.","fact":"Checks its own replies for quality","field":"LLM apps","alt":"A small computer switches between a lesson and a heart."}
+  ],
+  "rest": [
+    {"url":"https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx","name":"kornia-rs","line":"SmolVLM2's vision encoder on ONNX Runtime, in Rust. On my fork."},
+    {"repo":"reddit-agent","name":"reddit-agent","line":"A local model shortlists leads. A person reviews and sends every reply."},
+    {"repo":"scrapedcasestudy","name":"scrapedcasestudy","line":"350 marketing case studies, each kept with its sources."},
+    {"repo":"FAIObservation","name":"FAIObservation","line":"AI fundamentals, from graph search to clustering."},
+    {"repo":"kickload_dashboard","name":"KickLoad","line":"A Flutter app for load test results. Team project."},
+    {"repo":"MindBridge","name":"MindBridge","line":"A student wellbeing platform. Team project."},
+    {"repo":"UrjaBandhu","name":"UrjaBandhu","line":"Helps people understand electricity bills. Team project."}
+  ]
+}
