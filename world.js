@@ -267,36 +267,47 @@
     const r = 2.4 + 15 * hash(i + .1) ** .75, arm = floor(hash(i + .2) * 3) * TAU / 3, spread = (hash(i + .3) + hash(i + .4) - 1) * (1.5 / sqrt(r) + .22);
     return [r, arm + Math.log(r) * 2.3 + spread, (hash(i + .5) - .5) * .5 * (1 + 3 / r), .3 + .7 * hash(i + .6), hash(i + .7) > .93 ? 1 : hash(i + .8) > .85 ? 2 : 5];
   });
-  const ORBITS = [[3.7, .34, .23, 1], [5, .22, .3, 0], [6.8, .15, .26, 2], [8.9, .1, .38, 1]];
   function universe(t) {
     const turn = t * .035;
     for (const [r, a, y, l, c] of GALAXY) dot([cos(a + turn) * r, y - 1.25, sin(a + turn) * r], c, l * .85, 1);
-    ORBITS.forEach(([r, speed, size, c], k) => {
-      for (let i = 0; i < 200; i++) { const a = i * TAU / 200; dot([cos(a) * r, -1.25, sin(a) * r], 3, .42, 1); }
-      const a = t * speed + k * 2.2, P = at(I, cos(a) * r, -1.25, sin(a) * r); draw(M.ball, at(P, 0, 0, 0, 0, 0, 0, size), c); if (k % 2) draw(M.thin, at(P, 0, 0, 0, 0, .35, .2, size * 1.8), 0, { glow: 1 });
-      for (let i = 1; i < 16; i++) { const b = a - i * .018 * 5 / r; dot([cos(b) * r, -1.25, sin(b) * r], 1, 1.1 - i * .06, 1); }
-    });
     draw(E(1.75, 1.45, 1.75), at(I, 0, -1.34, 0), 0); const R = at(I, 0, -1.25, 0, 0, .05, .13); draw(M.thin, at(R, 0, 0, 0, 0, 0, 0, 2.5), 1, { glow: 1 }); draw(M.thin, at(R, 0, 0, 0, 0, 0, 0, 2.85), 0, { glow: 1 });
+  }
+
+  // A planet for each project. The page decides where its link goes and this draws a
+  // planet there, on an orbit around Sage. x, y and r are in dots.
+  function planets(list, t) {
+    const x0 = V.x0 + V.w / 2, home = screen(view([0, -1.25, 0])), d = 9;
+    list.forEach(({ x, y, r, c, ring }, k) => {
+      const dx = x - home[0], dy = (y - home[1]) / .42, R = hypot(dx, dy), a0 = Math.atan2(dy, dx), n = floor(R * 1.5);
+      const mark = (a, L, C) => { const X = floor(home[0] + cos(a) * R), Y = floor(home[1] + sin(a) * R * .42); if (X < 0 || X >= cols || Y < 0 || Y >= rows) return; const i = Y * cols + X; if (zb[i] > .02) return; zb[i] = .02; id[i] = 0; flag[i] = FULL; lum[i] = L; col[i] = C; fogs[i] = 1; };
+      for (let i = 0; i < n; i++) mark(i * TAU / n, .3, 3);
+      const head = t * (.1 + .02 * k) + k * 1.7; for (let i = 0; i < 14; i++) mark(head - i * 1.5 / R, 1 - i * .06, 1);
+      const px = (x - x0) / V.f * d, py = -(y - V.mid) / V.f * d, P = at(I, px + V.x, V.cp * py + V.sp * d + V.y, V.sp * py - V.cp * d + V.z), s = r / V.f * d;
+      draw(M.ball, at(P, 0, 0, 0, 0, 0, 0, s), c); if (ring) draw(M.thin, at(P, 0, 0, 0, 0, .3, k % 2 ? .3 : -.3, s * 1.75), c ? 0 : 1, { glow: 1 });
+    });
   }
 
   const SKY = [...Array(30)].map((_, i) => [hash(i + 1), hash(i + 40), i % 6 ? 6 + hash(i + 80) * 9 : 24 + hash(i + 80) * 14, hash(i + 120) * 9]);
   const DUST = [...Array(420)].map((_, i) => [hash(i + 300), hash(i + 800), .14 + .4 * hash(i + 1300) ** 3]);
-  window.World = function (canvas) {
-    const g = canvas.getContext("2d", { alpha: false }), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const sheet = (w, h) => typeof OffscreenCanvas === "function" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
+  // env is the page around the canvas: { w, h, dpr, calm }. Nothing here touches the DOM,
+  // so the same code runs in a worker or on the page.
+  self.World = function (canvas, env) {
+    const g = canvas.getContext("2d", { alpha: false });
     // cx, cy, size: where Sage sits on the page, in CSS pixels. scroll moves her with the page.
-    const st = { mode: "universe", cx: 0, cy: 0, size: 300, scroll: 0, look: 0, stop: 0, turn: 0 };
+    const st = { mode: "universe", cx: 0, cy: 0, size: 300, scroll: 0, look: 0, stop: 0, turn: 0, planets: [], plain: false };
     let p, dpr, atlas, cell, star, last = 0, clock = 0, coarse = 1, slow = 0, seen = "";
     function fit() {
-      dpr = min(2, devicePixelRatio || 1); const W = innerWidth, H = innerHeight; p = clamp(W / 380, 2.9, 4.6) * coarse;
+      dpr = min(2, env.dpr || 1); const W = env.w, H = env.h; p = clamp(W / 380, 2.9, 4.6) * coarse;
       canvas.width = W * dpr; canvas.height = H * dpr; resize(Math.ceil(W / p), Math.ceil(H / p));
-      cell = Math.ceil(p * dpr * 2.2); atlas = document.createElement("canvas"); atlas.width = cell * (LEVELS + 1); atlas.height = cell * COLORS.length;
+      cell = Math.ceil(p * dpr * 2.2); atlas = sheet(cell * (LEVELS + 1), cell * COLORS.length);
       const a = atlas.getContext("2d");
       COLORS.forEach((c, r) => { for (let i = 1; i <= LEVELS; i++) {
         const v = i / LEVELS, x = (i + .5) * cell, y = (r + .5) * cell, R = p * dpr * (.17 + .3 * v);
         if (v > .65) { const q = a.createRadialGradient(x, y, 0, x, y, cell / 2); q.addColorStop(0, c + "55"); q.addColorStop(1, c + "00"); a.fillStyle = q; a.fillRect(x - cell / 2, y - cell / 2, cell, cell); }
         a.globalAlpha = .22 + .78 * v; a.fillStyle = c; a.beginPath(); a.arc(x, y, R, 0, TAU); a.fill(); a.globalAlpha = 1;
       } });
-      star = document.createElement("canvas"); star.width = star.height = 128; const s = star.getContext("2d"); s.translate(64, 64);
+      star = sheet(128, 128); const s = star.getContext("2d"); s.translate(64, 64);
       const q = s.createRadialGradient(0, 0, 0, 0, 0, 26); q.addColorStop(0, "#ffffffcc"); q.addColorStop(.25, "#ffffff44"); q.addColorStop(1, "#ffffff00"); s.fillStyle = q; s.fillRect(-64, -64, 128, 128);
       s.fillStyle = "#fff"; for (let i = 0; i < 4; i++) { s.rotate(PI / 2); s.save(); s.rotate(PI / 4); s.beginPath(); s.moveTo(0, -2.6); s.quadraticCurveTo(12, -1, 62, 0); s.quadraticCurveTo(12, 1, 0, 2.6); s.fill(); s.restore(); }
     }
@@ -309,8 +320,8 @@
       if (st.mode === "universe") {
         const f = st.size / p * 9 / 4.1, pitch = -.3, mid = (st.cy - st.scroll) / p;
         V = { ...flat, x: 0, y: 4.1, z: 9, cp: cos(pitch), sp: sin(pitch), mid: mid - f * .055, f, w: 2 * st.cx / p };   // centred on cx
-        const full = cols; if (mid > -rows) { V.w = 2 * floor(st.cx / p); V.clip = full; sitting(at(I, 0, 0, 0, -.12), t, { tail: 1, look: st.look }); universe(t); }
-        sky(t, st.scroll / innerHeight);
+        const full = cols; if (mid > -rows) { V.w = 2 * floor(st.cx / p); V.clip = full; sitting(at(I, 0, 0, 0, -.12), t, { tail: 1, look: st.look }); universe(t); planets(st.planets.map(q => ({ ...q, x: q.x / p, y: (q.y - st.scroll) / p, r: q.r / p })), t); }
+        if (!st.plain) sky(t, st.scroll / env.h);
       } else {
         const solo = st.mode === "solo", z = solo ? -st.stop * GAP : 0, pitch = -.035;
         V = { ...flat, y: 2.45, z: z + 8.2, cp: cos(pitch), sp: sin(pitch), mid: rows * (solo ? .37 : .55), f: solo ? rows * 1.66 : min(cols * .87, rows * 1.5) };
@@ -327,17 +338,22 @@
       for (const [x, y, s, a] of sparks) { const S = s * 2 * dpr; g.globalAlpha = clamp(a, 0, 1); g.drawImage(star, X(x) * dpr - S / 2, Y(y) * dpr - S / 2, S, S); }
       g.globalAlpha = 1;
     }
+    const next = f => typeof requestAnimationFrame === "function" ? requestAnimationFrame(f) : setTimeout(() => f(performance.now()), 33);
+    const redraw = () => { fit(); scene(clock); paint(); };   // resizing wipes a canvas, so always draw straight after
+    let rest = 31;                       // milliseconds to leave between frames
     function tick(now) {
-      requestAnimationFrame(tick); if (now - last < 31 || api.paused) return;
-      const dt = min(.1, (now - last) / 1000); last = now; const key = [st.scroll, st.cx, st.cy, cols].join();
-      if (calm.matches) { if (key === seen) return; clock = 2.2; } else clock += dt; seen = key;
-      const began = performance.now(); scene(clock); paint();
-      slow = performance.now() - began > 30 ? slow + 1 : 0; if (slow > 15 && coarse < 1.4) { coarse *= 1.18; slow = 0; fit(); }   // fewer dots on slow devices
+      if (api.stopped) return; next(tick); if (now - last < rest) return;
+      const dt = min(.1, (now - last) / 1000), key = [st.scroll, st.cx, st.cy, st.size, cols, rows].join(); last = now;
+      if (env.calm) { if (key === seen) return; } else clock += dt;
+      seen = key; const began = performance.now(); scene(clock); paint(); const took = performance.now() - began;
+      rest = clamp(took * 2, 31, 160);   // never use more than about half of a slow processor
+      slow = took > 30 ? slow + 1 : 0; if (slow > 6 && coarse < 1.6) { coarse *= 1.18; slow = 0; redraw(); }   // and draw fewer dots on it
+      if (api.onframe) { api.onframe(); api.onframe = null; }
     }
     const api = {
-      state: st, frame(t, set) { Object.assign(st, set); scene(t); paint(); }, start() { requestAnimationFrame(tick); }, fit,
+      state: st, frame(t, set) { Object.assign(st, set); scene(t); paint(); }, start() { next(tick); }, resize(e, state) { env = e; Object.assign(st, state); redraw(); }, dataURL: () => canvas.toDataURL(),
       dots() { const o = []; for (let i = 0; i < lum.length; i++) if (lum[i] > .04) o.push([+X(i % cols).toFixed(1), +Y(floor(i / cols)).toFixed(1), +lum[i].toFixed(2), col[i]]); return o; },
     };
-    fit(); addEventListener("resize", fit); return api;
+    fit(); return api;
   };
 })();
