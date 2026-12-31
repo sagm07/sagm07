@@ -1,150 +1,109 @@
-"""Render the animated ASCII hero used in the profile README.
+"""Build the animated hero SVG: a name set in dots, and Sage beside it.
 
-A trefoil knot is sampled as a 3D surface, rotated, projected through a z-buffer
-and lit. Each frame's brightness is mapped to characters, then the frames are
-stacked in one SVG and flipped through with CSS. No JavaScript, no web fonts.
+    node scripts/render_art.js frames
+    python scripts/render_hero.py frames/cat.json path/to/BoldFont.ttf
 
-    pip install numpy
-    python scripts/render_hero.py
+The cat's dots come from the tour's 3D world. The result is one SVG with CSS
+animation only: no scripts and no web fonts.
 """
+import json, math, random, sys
 from pathlib import Path
-import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
-COLS, ROWS, FRAMES, SECONDS = 62, 31, 36, 4.2
-RAMP = ".,:;-=+*#%@"
-OUT = Path(__file__).resolve().parent.parent / "assets"
-
-THEMES = {
-    "dark":  dict(ink="#f0f6fc", mid="#c3cbd4", dim="#7d8590", accent="#ff8a5b"),
-    "light": dict(ink="#1f2328", mid="#59636e", dim="#8c959f", accent="#c2410c"),
-}
-
-NAME = [
-    "███████╗ █████╗  ██████╗  █████╗ ██████╗ ██╗██╗  ██╗ █████╗ ",
-    "██╔════╝██╔══██╗██╔════╝ ██╔══██╗██╔══██╗██║██║ ██╔╝██╔══██╗",
-    "███████╗███████║██║  ███╗███████║██████╔╝██║█████╔╝ ███████║",
-    "╚════██║██╔══██║██║   ██║██╔══██║██╔══██╗██║██╔═██╗ ██╔══██║",
-    "███████║██║  ██║╚██████╔╝██║  ██║██║  ██║██║██║  ██╗██║  ██║",
-    "╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝  ╚═╝",
-]
+W, H, PITCH = 880, 360, 3.35
+PINK, GREY = "#ff8ecb", "#b9b9c6"
+random.seed(5)
 
 
-def knot_surface(nu=900, nv=70, radius=0.47):
-    """Points and normals of a tube swept along a trefoil knot."""
-    u = np.linspace(0, 2 * np.pi, nu, endpoint=False)
-
-    def curve(t):
-        return np.stack([np.sin(t) + 2 * np.sin(2 * t),
-                         np.cos(t) - 2 * np.cos(2 * t),
-                         -np.sin(3 * t)], -1)
-
-    eps = 1e-3
-    tangent = curve(u + eps) - curve(u - eps)
-    tangent /= np.linalg.norm(tangent, axis=1, keepdims=True)
-    side = np.cross(tangent, [0, 0, 1.0])
-    side /= np.linalg.norm(side, axis=1, keepdims=True)
-    up = np.cross(side, tangent)
-    v = np.linspace(0, 2 * np.pi, nv, endpoint=False)[None, :, None]
-    normal = np.cos(v) * side[:, None] + np.sin(v) * up[:, None]
-    points = curve(u)[:, None] + radius * normal
-    return points.reshape(-1, 3), normal.reshape(-1, 3)
+def dots(points):
+    return "".join(f"M{x:.1f} {y:.1f}h0" for x, y in points)
 
 
-def frame(points, normals, spin):
-    """One frame: a grid of brightness values, 0 where there is nothing."""
-    c, s = np.cos(spin), np.sin(spin)
-    rz = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-    a = np.radians(24)
-    rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-    rot = rx @ rz
-    p, n = points @ rot.T, normals @ rot.T
-    depth = 11 - p[:, 2]
-    scale = 11 / depth
-    x = np.round(COLS / 2 + p[:, 0] * scale * COLS / 7.6).astype(int)
-    y = np.round(ROWS / 2 - p[:, 1] * scale * ROWS / 7.3).astype(int)
-    light = np.array([-0.45, 0.65, 0.62])
-    lit = np.clip(n @ (light / np.linalg.norm(light)), 0, 1) ** 0.9
-    fog = np.clip((p[:, 2] + 3.4) / 6.8, 0, 1)
-    value = np.clip(0.06 + lit * (0.45 + 0.55 * fog), 0.01, 1)
-    ok = (x >= 0) & (x < COLS) & (y >= 0) & (y < ROWS)
-    order = np.argsort(p[ok, 2])                 # far to near, near wins
-    grid = np.zeros((ROWS, COLS))
-    grid[y[ok][order], x[ok][order]] = value[ok][order]
-    return grid
+def word(text, font_path, size, x0, y0):
+    font = ImageFont.truetype(font_path, size * 4)
+    box = font.getbbox(text)
+    img = Image.new("L", (box[2] + 8, box[3] + 8))
+    ImageDraw.Draw(img).text((0, 0), text, font=font, fill=255)
+    pts, step = [], PITCH * 4
+    for r in range(int(img.height / step)):
+        for c in range(int(img.width / step)):
+            if img.getpixel((int((c + .5) * step), int((r + .5) * step))) > 120:
+                pts.append((x0 + c * PITCH + (-.2 if c & 1 else .2), y0 + r * PITCH + (1.5 - r % 4) * .14))
+    return pts
 
 
-def frame_svg(grid, x0, y0, cw, ch):
-    """Each row becomes up to three text runs, one per brightness tier."""
-    chars = np.array(list(RAMP))[np.minimum((grid * len(RAMP)).astype(int), len(RAMP) - 1)]
-    out = []
-    for tier, (lo, hi) in {"d": (0, .3), "m": (.3, .68), "a": (.68, 2)}.items():
-        for r in range(ROWS):
-            mask = (grid[r] > lo) & (grid[r] <= hi)
-            if not mask.any():
-                continue
-            i, j = np.flatnonzero(mask)[[0, -1]]
-            run = "".join(chars[r, k] if mask[k] else "\u00a0" for k in range(i, j + 1))
-            out.append(f'<text class="{tier}" x="{x0 + i * cw:.1f}" y="{y0 + r * ch:.1f}" '
-                       f'textLength="{len(run) * cw:.1f}" lengthAdjust="spacingAndGlyphs">{run}</text>')
-    return "".join(out)
+def star(x, y, size, delay, dur):
+    return (f'<g transform="translate({x:.0f} {y:.0f}) scale({size / 60:.2f})"><g class="tw" style="animation-delay:-{delay:.1f}s;animation-duration:{dur:.1f}s">'
+            '<circle r="20" fill="url(#g)"/><path fill="#fff" d="M-42-42Q-7-9 0-3Q7-9 42-42Q9-7 3 0Q9 7 42 42Q7 9 0 3Q-7 9-42 42Q-9 7-3 0Q-9-7-42-42Z"/></g></g>')
 
 
-def name_svg(x0, y0, cw, ch):
-    """Draw the lettering as shapes, so it looks the same with any font."""
-    blocks, lines = [], []
-    g = 1.3
-    for r, row in enumerate(NAME):
-        for c, k in enumerate(row):
-            x, y = x0 + c * cw, y0 + r * ch
-            mx, my, X, Y = x + cw / 2, y + ch / 2, x + cw, y + ch
-            if k == "█":
-                blocks.append(f"M{x:.2f} {y:.2f}h{cw + .15:.2f}v{ch + .15:.2f}h-{cw + .15:.2f}z")
-            elif k == "═":
-                lines += [f"M{x:.2f} {my + d:.2f}H{X:.2f}" for d in (-g, g)]
-            elif k == "║":
-                lines += [f"M{mx + d:.2f} {y:.2f}V{Y:.2f}" for d in (-g, g)]
-            elif k in "╔╗╚╝":
-                sx = 1 if k in "╔╚" else -1        # which side the arm leaves on
-                sy = 1 if k in "╔╗" else -1
-                ex, ey = (X if sx > 0 else x), (Y if sy > 0 else y)
-                for d in (-g, g):
-                    lines.append(f"M{ex:.2f} {my + d * sy:.2f}H{mx + d * sx:.2f}V{ey:.2f}")
-    return f'<path class="n" d="{"".join(blocks)}"/><path class="s" d="{"".join(lines)}"/>'
+def main(cat_file, font):
+    cat = json.loads(Path(cat_file).read_text())
+    xs = [d[0] for f in cat for d in f]; ys = [d[1] for f in cat for d in f]
+    dx, dy = W - 28 - max(xs), H - 22 - max(ys)
+    cx, cy = (min(xs) + max(xs)) / 2 + dx - 20, 120
 
+    # A network fanning out from behind the cat, with signals moving along it.
+    lines, nodes, pulses = [], [], []
+    for i in range(30):
+        a = 2 * math.pi * (i + .35) / 30
+        end = (cx + math.cos(a) * 760, cy + math.sin(a) * 760)
+        for k in range(13, 90):
+            u = (k / 90) ** 1.5
+            x, y = cx + (end[0] - cx) * u, cy + (end[1] - cy) * u
+            if 0 < x < W and 0 < y < H:
+                lines.append((x, y))
+        if i % 2 == 0:
+            for r in (165, 330, 560):
+                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r
+                if 8 < x < W - 8 and 8 < y < H - 8 and not (x < 500 and 60 < y < 330):
+                    nodes.append((x, y))
+        if i % 3 == 0:
+            pulses.append(f'<circle r="2" fill="{PINK}"><animateMotion dur="{5 + i % 7}s" begin="-{i % 5}s" repeatCount="indefinite" path="M{cx:.0f} {cy:.0f}L{end[0]:.0f} {end[1]:.0f}"/></circle>')
 
-def render(theme, frames):
-    t = THEMES[theme]
-    w, h = 880, 312
-    step = SECONDS / FRAMES
-    body = "".join(
-        f'<g class="f" style="animation-delay:{i * step - SECONDS:.3f}s">{frame_svg(g, 500, 24, 6.1, 9.9)}</g>'
-        for i, g in enumerate(frames))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 10 {w} {h}" role="img" aria-labelledby="t">
-<title id="t">Sagarika Mishra. AI agents, computer vision, distributed systems. Beside the name, a trefoil knot made of text characters turns slowly.</title>
+    frames = []
+    n, seconds = len(cat), 2.4
+    for i, f in enumerate(cat):
+        groups = {"o": [], "p": [], "q": []}
+        for x, y, light, colour in f:
+            groups["p" if colour == 1 else "o" if light > .85 else "q"].append((x + dx, y + dy))
+        body = "".join(f'<path class="{k}" d="{dots(v)}"/>' for k, v in groups.items() if v)
+        frames.append(f'<g class="f" style="animation-delay:{i * seconds / n - 2 * seconds:.3f}s">{body}</g>')
+    rows = {}                                    # black shape that hides the network behind the cat
+    for x, y, *_ in (d for f in cat for d in f if d[2] > .85):
+        a, b = rows.get(round(y), (x, x)); rows[round(y)] = min(a, x), max(b, x)
+    mask = "".join(f"M{a + dx:.0f} {y + dy}H{b + dx:.0f}" for y, (a, b) in rows.items())
+    edge = [(x + dx, y + dy) for x, y, light, colour in cat[0] if light > .9 and colour == 0]
+    glints = [star(*random.choice(edge), random.uniform(8, 17), random.uniform(0, 4), random.uniform(1.6, 3.6)) for _ in range(26)]
+
+    name = word("Sagarika", font, 112, 30, 26) + word("Mishra", font, 112, 30, 132)
+    letters = [star(*random.choice(name), random.uniform(8, 18), random.uniform(0, 5), random.uniform(2, 4.5)) for _ in range(14)]
+    sky = [star(x, y, s, d, 4.5) for x, y, s, d in ((846, 52, 44, 0), (812, 104, 14, 2), (520, 52, 34, 1.4), (500, 300, 16, 3), (560, 132, 12, .7))]
+
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">
+<title id="t">Sagarika Mishra, in glowing dots. AI agents, computer vision, distributed systems. Sage, a sparkling dotted cat, sits beside the name and swishes her tail.</title>
+<defs><radialGradient id="g"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <style>
-text{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:10px;font-weight:700}}
-.d{{fill:{t["dim"]}}}.m{{fill:{t["mid"]}}}.a{{fill:{t["accent"]}}}
-.n{{fill:{t["ink"]}}}.s{{fill:none;stroke:{t["accent"]};stroke-width:.9}}
-.l{{font-size:17px;font-weight:600;fill:{t["ink"]}}}.k{{font-size:17px;font-weight:600;fill:{t["accent"]}}}
-.f{{visibility:hidden;animation:f {SECONDS}s step-end infinite}}
-@keyframes f{{0%{{visibility:visible}}{100 / FRAMES:.4f}%{{visibility:hidden}}}}
-@media (prefers-reduced-motion:reduce){{.f{{animation:none}}.f:first-of-type{{visibility:visible}}}}
+path{{stroke-linecap:round;fill:none}}
+.n{{stroke:#fff;stroke-width:2.7}}.o{{stroke:#fff;stroke-width:2.9}}.p{{stroke:{PINK};stroke-width:2.8}}.q{{stroke:#8f93ad;stroke-width:1.8}}.l{{stroke:#5d607a;stroke-width:1.1}}.h{{stroke:{GREY};stroke-width:7}}
+text{{font:600 16.5px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#fff}}
+.f{{visibility:hidden;animation:f {seconds}s step-end infinite alternate}}
+@keyframes f{{0%{{visibility:visible}}{100 / n:.3f}%{{visibility:hidden}}100%{{visibility:hidden}}}}
+.tw path{{fill:#fff}}.tw{{animation:w 3s ease-in-out infinite}}@keyframes w{{0%,100%{{opacity:.08;transform:scale(.55)}}50%{{opacity:1;transform:scale(1)}}}}
+@media(prefers-reduced-motion:reduce){{.f,.tw{{animation:none}}#c .f:first-child{{visibility:visible}}.tw{{opacity:.7}}animateMotion{{display:none}}}}
 </style>
-{name_svg(8, 74, 7.7, 15.4)}
-<text class="k" x="8" y="208">&gt;</text><text class="l" x="30" y="208">AI agents that show their evidence</text>
-<text class="k" x="8" y="236">&gt;</text><text class="l" x="30" y="236">vision that finds depth in a webcam</text>
-<text class="k" x="8" y="264">&gt;</text><text class="l" x="30" y="264">systems that survive a dead leader</text>
-{body}
+<rect width="{W}" height="{H}" rx="18" fill="#000"/>
+<path class="l" d="{dots(lines)}"/><path class="h" d="{dots(nodes)}"/>{"".join(pulses)}
+<path stroke="#000" stroke-width="5" d="{mask}"/>
+<g id="c">{"".join(frames)}</g>
+<path stroke="#000" stroke-width="9" d="{dots(name)}"/><path class="n" d="{dots(name)}"/>
+<text x="32" y="292" textLength="452">AI agents / computer vision / distributed systems</text>
+{"".join(sky + letters + glints)}
 </svg>
 '''
+    out = Path(__file__).resolve().parent.parent / "assets/hero.svg"
+    out.write_text(svg, encoding="utf-8")
+    print(out.name, f"{len(svg) / 1024:.0f} KB", len(name), "dots in the name")
 
 
-if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
-    pts, nrm = knot_surface()
-    # The knot has three-fold symmetry, so a third of a turn loops seamlessly.
-    frames = [frame(pts, nrm, 2 * np.pi / 3 * i / FRAMES) for i in range(FRAMES)]
-    for theme in THEMES:
-        path = OUT / f"hero-{theme}.svg"
-        path.write_text(render(theme, frames), encoding="utf-8")
-        print(path.name, f"{path.stat().st_size / 1024:.0f} KB")
+main(*sys.argv[1:3])

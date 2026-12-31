@@ -8,7 +8,7 @@
   const stops = [
     {
       title: "Welcome", links: [["GitHub profile", GH.slice(0, -1)]],
-      say: "Hello, visitor! I'm Sage, your guide. This world is made of Sagarika Mishra's projects: AI agents, computer vision and distributed systems. Press Next and I'll show you around, or ask me something.",
+      say: "Hello! I'm Sage, and we're inside a neural network. This world is made of Sagarika Mishra's projects: AI agents, computer vision and distributed systems. Press Next to follow me, or ask me anything about them.",
       ask: ["Who is Sagarika?", "Which project should I see first?", "What uses Python?"], projects: [],
     },
     {
@@ -56,7 +56,7 @@
       ask: ["How does it pick the day?", "Where does the data come from?", "What is it built with?"],
       projects: [P("solaros", "SolarOS", ["solar", "solar os", "panel", "panels", "nasa"], ["Python", "FastAPI", "XGBoost", "Pandas", "NumPy", "Next.js", "TypeScript", "Tailwind CSS"], {
         what: "SolarOS recommends when to clean a solar farm, weighing energy, cost, carbon and water.",
-        how: "It pulls hourly sunlight and temperature data from NASA POWER and models how dirt reduces output. XGBoost corrects that estimate, Monte Carlo runs measure the uncertainty, and dynamic programming picks the cleaning days.",
+        how: "It pulls hourly sunlight and temperature data from NASA POWER and models how dirt reduces output. XGBoost corrects that estimate, Monte Carlo runs measure the uncertainty, and dynamic programming picks the cleaning days. It also holds off when rain is forecast.",
         run: "For the backend, install backend/requirements.txt and run uvicorn backend.main:app --reload. For the dashboard, run npm install and npm run dev inside web.",
         limits: "Its costs and prices are default assumptions, so a real farm would need its own figures.",
         tests: "It has verification scripts for the optimizer and the energy model, rather than a full test suite.",
@@ -185,7 +185,7 @@
     if (!named.length) {
       if (/^(hi|hello|hey|yo|namaste)\b/.test(q)) return { text: "Hello! Ask me about any exhibit, or press Next to keep walking.", stop: here };
       if (/^(thanks|thank you|bye|goodbye)\b/.test(q)) return { text: "You're welcome! Enjoy the rest of the tour.", stop: here };
-      if (/\b(are you|who are you|what are you|your name)\b/.test(q)) return { text: "I'm Sage, a guide made of text characters. I'm not a language model. I match your question to notes written from the repositories, so if it isn't in my notes, I'll say so.", stop: here };
+      if (/\b(are you|who are you|what are you|your name)\b/.test(q)) return { text: "I'm Sage, a cat made of dots. I'm not a language model. I match your question to notes written from the repositories, so if it isn't in my notes, I'll say so.", stop: here };
       if (/\b(contact|email|hire|hiring|linkedin|reach|resume|cv)\b/.test(q)) return { text: "I don't have contact details in my notes yet. Her GitHub profile is the best place to start.", stop: 0 };
       if (/\b(first|best|favou?rite|recommend|start with|impressive|only have)\b/.test(q) && /\b(project|repo|exhibit|see|look|start|recommend|one)\b/.test(q) && !/first (repo|github)/.test(q)) return { text: "Start with StreamForge. It has the most depth, and all 258 of its tests pass. If you're here for AI, start with Bloop.", stop: 1 };
       if (/\b(who|about)\b.*\b(sagarika|she|her|creator|author|made|built)\b/.test(q) || /\bsagarika\b/.test(q) && words(q).length === 0) return { text: "Sagarika Mishra is an AI and ML engineer. She builds AI agents, computer vision pipelines and the backend systems behind them, mostly in Python, Java and TypeScript.", stop: 0 };
@@ -227,6 +227,8 @@
     return done(p.facts.what);
   }
 
-  root.SAGE = { stops, all, answer };
+  // How much each word of a question matters to the search: rarer words weigh more.
+  const focus = raw => raw.trim().split(/\s+/).slice(0, 24).map(w => { const k = words(w)[0]; return [w, !k ? 0 : df[k] ? Math.min(1, Math.log(1 + docs.length / df[k]) / 3.4) : .15]; });
+  root.SAGE = { stops, all, answer, focus };
   if (typeof module !== "undefined") module.exports = root.SAGE;
 })(typeof window !== "undefined" ? window : globalThis);

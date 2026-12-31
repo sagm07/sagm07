@@ -3,46 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sagarika's World: an ASCII tour with Sage</title>
-<meta name="claude:search" content="An interactive tour of software projects set in a retro 3D world drawn entirely in text characters. An ASCII robot guide walks between ten exhibits, describes each project and answers typed questions. Has an auto tour and a split-screen VR view.">
-<meta name="description" content="Walk through Sagarika Mishra's AI and systems projects in a 3D world made of text, with a guide who answers questions.">
-<meta name="theme-color" content="#0c0807">
+<title>Sagarika's World: a tour with Sage the cat</title>
+<meta name="claude:search" content="An interactive tour of software projects set inside a 3D neural network drawn in glowing white dots on black. A sparkling dotted cat guide walks between ten exhibits, describes each project and answers typed questions. Has an auto tour and a split-screen VR view.">
+<meta name="description" content="Walk through Sagarika Mishra's AI and systems projects inside a glowing neural network, with a dotted cat who answers questions.">
+<meta name="theme-color" content="#000000">
 <style>
-:root{--bg:#0c0807;--ink:#f3ece6;--dim:#b7a49b;--accent:#ff6a3d;--cool:#7fe0d0;--line:#5b3327}
+:root{--bg:#000;--ink:#fff;--dim:#b9b9c6;--pink:#ff8ecb;--line:#6d6d7c}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 button,input,select,a{font:inherit;color:inherit}
-button,select,.go{min-height:44px;background:var(--bg);border:1px solid var(--line);padding:8px 14px;cursor:pointer;border-radius:0}
-button:hover,select:hover{border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+button,select{min-height:44px;background:var(--bg);border:2px dotted var(--line);padding:8px 14px;cursor:pointer;border-radius:12px}
+button:hover,select:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 header{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0;justify-content:space-between;pointer-events:none}
 header>*{pointer-events:auto}
 select{max-width:56vw;text-overflow:ellipsis}
-#panel{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(780px,calc(100% - 24px));background:var(--bg);border:1px solid var(--accent);padding:14px 16px 12px}
-h1{font-size:16px;margin:0 0 4px;color:var(--accent);display:flex;justify-content:space-between;gap:12px}
-h1 span:last-child{color:var(--dim);font-weight:400;white-space:nowrap}
+#panel{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:var(--bg);border:3px dotted var(--ink);border-radius:22px;padding:14px 18px 14px}
+h1{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;gap:12px}
+h1 span:last-child{color:var(--dim);font-weight:400;font-size:15px;white-space:nowrap}
 #say{min-height:4.5em;max-height:26vh;overflow:auto;margin:0;text-wrap:pretty}
-#links{display:flex;flex-wrap:wrap;gap:2px 20px;margin:6px 0}
-#links a{color:var(--cool);text-underline-offset:4px;padding:6px 0}
+#say b{font-weight:400;border-radius:5px;padding:1px 4px;margin-right:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#links{display:flex;flex-wrap:wrap;gap:2px 20px;margin:4px 0}
+#links a{color:var(--pink);text-decoration-style:dotted;text-underline-offset:5px;padding:6px 0}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 #chips button{white-space:nowrap;flex:none;font-size:14px;color:var(--dim);padding:6px 12px}
 #chips button:hover{color:var(--ink)}
 form,.nav{display:flex;gap:8px}
-input{flex:1;min-width:0;background:transparent;border:1px solid var(--line);padding:8px 12px;min-height:44px;border-radius:0}
+input{flex:1;min-width:0;background:transparent;border:2px dotted var(--line);padding:8px 12px;min-height:44px;border-radius:12px}
 input::placeholder{color:var(--dim);opacity:1}
 .nav{margin-top:8px}.nav button{flex:1;white-space:nowrap;padding:8px 6px}
-.main{background:var(--accent);border-color:var(--accent);color:#170a05;font-weight:700}
+.nav .main{background:var(--ink);border:2px solid var(--ink);color:#000;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.vr #panel,body.vr #where{display:none}
 body.vr header{justify-content:center}
-@media(max-width:620px){#panel{padding:12px}#say{min-height:6em;font-size:15px}#links{font-size:14px}}
+@media(max-width:620px){#panel{padding:12px 14px}#say{min-height:6em;font-size:15px}#links{font-size:14px}}
 @media(max-height:560px){#chips,#links{display:none}#say{min-height:3em}}
 </style>
 </head>
 <body>
-<canvas id="view" role="img" aria-label="A 3D world drawn in text characters. Sage, a robot with a screen for a face, stands beside an exhibit for the current project."></canvas>
+<canvas id="view" role="img" aria-label="A neural network drawn in glowing dots. Sage, a sparkling cat, sits beside an exhibit for the current project."></canvas>
 <header>
   <select id="where" aria-label="Jump to an exhibit"></select>
   <button id="vr" aria-pressed="false">VR view</button>
@@ -56,8 +58,8 @@ body.vr header{justify-content:center}
   <form id="ask"><input id="q" autocomplete="off" maxlength="200" enterkeyhint="send" aria-label="Ask Sage a question" placeholder="Ask Sage a question"><button>Ask</button></form>
   <div class="nav"><button id="prev">Back</button><button id="auto" aria-pressed="false">Auto tour</button><button id="next" class="main">Next</button></div>
 </main>
-<script src="sage.js"></script>
-<script src="world.js"></script>
+<script src="sage.js?v=2"></script>
+<script src="world.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id), { stops, answer } = SAGE;
 const world = World($("view")), st = world.state, calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -89,8 +91,9 @@ function go(i, text) {
 }
 world.onarrive = () => { if (pending) speak(pending); pending = null; };
 function ask(q) {
-  setAuto(false); clearInterval(typing); st.talk = false; st.think = true; $("say").textContent = "Let me check my notes...";
-  clearTimeout(waiting); waiting = setTimeout(() => { const a = answer(q, here); st.think = false; go(a.stop, a.text); if (a.link) links([a.link, ...stops[a.stop].links.filter(l => l !== a.link)]); pad(); }, calm.matches ? 0 : 450);
+  setAuto(false); clearInterval(typing); st.talk = false; st.think = true; const tokens = SAGE.focus(q).map(([w, k]) => { const b = document.createElement("b"); b.textContent = w; b.style.background = `rgba(255,142,203,${(k * .8).toFixed(2)})`; if (k > .8) b.style.color = "#000"; return b; });
+  $("say").replaceChildren("Weighing your words: ", ...tokens.flatMap(b => [b, " "]));
+  clearTimeout(waiting); waiting = setTimeout(() => { const a = answer(q, here); st.think = false; go(a.stop, a.text); if (a.link) links([a.link, ...stops[a.stop].links.filter(l => l !== a.link)]); pad(); }, calm.matches ? 300 : 1500);
 }
 function setAuto(on) { auto = on; $("auto").setAttribute("aria-pressed", on); $("auto").textContent = on ? "Stop tour" : "Auto tour"; clearTimeout(autoTimer); }
 $("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (!q) return $("q").focus(); $("q").value = ""; if (matchMedia("(pointer:coarse)").matches) $("q").blur(); ask(q); };
@@ -105,7 +108,10 @@ cv.onpointerdown = e => { drag = [e.clientX, e.clientY, st.yaw, st.pitch, 0]; wo
 cv.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[4] = Math.max(drag[4], Math.hypot(dx, dy)); st.yaw = Math.max(-1.3, Math.min(1.3, drag[2] + dx / innerWidth * 2)); st.pitch = Math.max(-.35, Math.min(.5, drag[3] + dy / innerHeight * 1.2)); };
 cv.onpointerup = cv.onpointercancel = () => { if (drag && drag[4] < 6 && st.stereo) step(1); drag = null; world.dragging = false; };
 addEventListener("resize", pad);
-show(0); speak(stops[0].say); world.start();
+const slug = s => s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const linked = Math.max(0, stops.findIndex(s => slug(s) === location.hash.slice(1)));
+st.from = st.to = linked; show(linked); speak(stops[linked].say); world.start();
+addEventListener("hashchange", () => { const i = stops.findIndex(s => slug(s) === location.hash.slice(1)); if (i >= 0) go(i); });
 </script>
 </body>
 </html>

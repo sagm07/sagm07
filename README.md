@@ -1,19 +1,16 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="Sagarika Mishra: AI agents that show their evidence, vision that finds depth in a webcam, systems that survive a dead leader. A trefoil knot made of text characters turns beside the name.">
-</picture>
+<a href="https://sagm07.github.io/sagm07/"><img src="assets/hero.svg" width="100%" alt="Sagarika Mishra: AI agents, computer vision, distributed systems. Sage, a sparkling cat drawn in glowing dots, sits beside the name."></a>
 
 Hi, I'm **Sagarika Mishra**. I build AI agents, computer vision pipelines and the backend systems that software like that depends on, mostly in Python, Java and TypeScript.
 
 What interests me most in AI is everything around the model: which numbers it was given, what it does when it is unsure, and whether you can check its answer. That's why Bloop, my model auditor, calculates every metric in code before an LLM sees it.
 
-## Meet Sage
+## Step inside the network
 
-<a href="https://sagm07.github.io/sagm07/"><img src="assets/sage-tour.gif" width="100%" alt="Sage, an ASCII robot with a screen for a face, walks through a 3D world made of text, from the StreamForge exhibit to Bloop and NeuralSceneReconstruction."></a>
+<a href="https://sagm07.github.io/sagm07/"><img src="assets/tour.gif" width="100%" alt="Sage the dotted cat walks through a glowing neural network, from the StreamForge exhibit to Bloop and then NeuralSceneReconstruction."></a>
 
-Sage is a small ASCII robot who walks you through my projects in a 3D world made of text, and answers questions about them.
+This is Sage. She lives inside a 3D neural network made of dots, and she'll walk you through my projects. Ask her a question and she'll show you which of your words she weighed most, then take you to the right project.
 
-**[Take the tour](https://sagm07.github.io/sagm07/)**, on a phone or a computer.
+**[Follow Sage](https://sagm07.github.io/sagm07/)**, on a phone or a computer.
 
 ## Start here
 
@@ -44,6 +41,8 @@ Prefer to read? This is the map. Every name is a link. If you only have five min
 
 ### StreamForge
 
+<a href="https://sagm07.github.io/sagm07/#streamforge"><img src="assets/streamforge.gif" width="100%" alt="Three stacked brokers pass messages. The leader goes dark and another one takes over."></a>
+
 **A distributed event streaming platform in Java 21, with no runtime dependencies.**
 
 ```text
@@ -62,6 +61,8 @@ It implements log storage, a TCP protocol, leader election, replication and cons
 
 ### Bloop
 
+<a href="https://sagm07.github.io/sagm07/#bloop"><img src="assets/bloop.gif" width="100%" alt="Four towers form a confusion matrix, with the largest error lit in pink under a magnifying glass."></a>
+
 **An agent that audits a model's predictions and explains where they go wrong.**
 
 ```text
@@ -75,6 +76,8 @@ A single accuracy score hides which cases a model gets wrong. Bloop calculates p
 `Node.js` `Groq` `Llama 3.3` `gitagent` · Read first: [metrics.mjs](https://github.com/sagm07/bloop/blob/main/metrics.mjs), then [RULES.md](https://github.com/sagm07/bloop/blob/main/RULES.md)
 
 ### NeuralSceneReconstruction
+
+<a href="https://sagm07.github.io/sagm07/#neuralscenereconstruction"><img src="assets/reconstruction.gif" width="100%" alt="A small camera circles a house and a tree, filling them in as a point cloud."></a>
 
 **A visual SLAM pipeline that turns a moving webcam into a 3D point cloud.**
 
@@ -90,6 +93,8 @@ It compares consecutive frames, works out how the camera moved and places the ma
 
 ### SolarOS
 
+<a href="https://sagm07.github.io/sagm07/#solaros"><img src="assets/solaros.gif" width="100%" alt="Dust builds up on a solar panel and is then wiped clean."></a>
+
 **Decides when cleaning a solar farm is worth the water, money and carbon.**
 
 ```text
@@ -104,6 +109,8 @@ Dust costs energy, but cleaning costs water. SolarOS models the loss from satell
 
 ### Marine Command
 
+<a href="https://sagm07.github.io/sagm07/#marine-command"><img src="assets/marine.gif" width="100%" alt="A ship drifts across the edge of its safe zone and an alarm lights up."></a>
+
 **Live vessel tracking that raises an alert when a ship leaves its safe zone.**
 
 ```text
@@ -117,6 +124,8 @@ GPS is noisy, so one stray reading shouldn't set off an alarm. The database allo
 `PostGIS` `FastAPI` `Next.js` `Leaflet` · Read first: [the alert rules in SQL](https://github.com/sagm07/marinecommand/blob/main/backend/migrations/002_phase4_7.sql)
 
 ### 4thrv.ai
+
+<a href="https://sagm07.github.io/sagm07/#4thrv-ai"><img src="assets/4thrv.gif" width="100%" alt="A small computer switches between a lesson and a heart."></a>
 
 **A pixel-art study companion for India's CAT exam.**
 
@@ -169,4 +178,4 @@ It watches how a conversation shifts. If someone moves from practice questions t
  frontend    Next.js  React  Tailwind CSS
 ```
 
-<sub>The knot at the top is a real 3D surface, lit and drawn in text characters by <a href="scripts/render_hero.py">this script</a>. Sage runs entirely in your browser, from <a href="docs">this folder</a>.</sub>
+<sub>Everything that glows here is drawn by <a href="docs/world.js">world.js</a>, a small 3D engine with no libraries. Sage runs entirely in your browser.</sub>
