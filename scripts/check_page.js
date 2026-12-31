@@ -27,7 +27,7 @@ const fails = [], expect = (ok, message) => { console.log(ok ? "pass" : "FAIL", 
     expect(!found.length, `${name}: accessibility (WCAG A and AA) ${found.map(v => v.id + " x" + v.nodes.length + " " + v.nodes[0].target).join("; ")}`);
   }
   const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await plain.goto(url);
-  expect(await plain.locator("a.box:visible").count() === boxes, `without scripts: all ${boxes} boxes still link out`);
+  expect(await plain.locator("a.box:visible, a.tile:visible").count() === boxes, `without scripts: all ${boxes} boxes still link out`);
   expect(await plain.locator("a.planet:visible").count() === 6 && await plain.locator("#still").evaluate(i => i.naturalWidth > 0), "without scripts: the universe still shows, with its six planets");
   await browser.close(); server.close(); process.exit(fails.length ? 1 : 0);
 })();

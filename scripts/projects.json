@@ -17,7 +17,8 @@
         35
       ],
       "colour": 1,
-      "short": "StreamForge"
+      "short": "StreamForge",
+      "hue": "cyan"
     },
     {
       "art": "bloop",
@@ -36,7 +37,8 @@
         35
       ],
       "colour": 2,
-      "short": "Bloop"
+      "short": "Bloop",
+      "hue": "pink"
     },
     {
       "art": "reconstruction",
@@ -55,7 +57,8 @@
         75
       ],
       "colour": 0,
-      "short": "NeuralScene"
+      "short": "NeuralScene",
+      "hue": "green"
     },
     {
       "art": "solaros",
@@ -74,7 +77,8 @@
         75
       ],
       "colour": 1,
-      "short": "SolarOS"
+      "short": "SolarOS",
+      "hue": "amber"
     },
     {
       "art": "marine",
@@ -93,7 +97,8 @@
         84
       ],
       "colour": 2,
-      "short": "Marine Command"
+      "short": "Marine Command",
+      "hue": "blue"
     },
     {
       "art": "4thrv",
@@ -112,44 +117,70 @@
         84
       ],
       "colour": 0,
-      "short": "4thrv.ai"
+      "short": "4thrv.ai",
+      "hue": "red"
     }
   ],
   "rest": [
     {
       "url": "https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx",
       "name": "kornia-rs",
-      "line": "SmolVLM2's vision encoder on ONNX Runtime, in Rust. On my fork."
+      "line": "SmolVLM2's vision encoder on ONNX Runtime, in Rust. On my fork.",
+      "status": "Loading tensor",
+      "hue": "pink",
+      "rows": [
+        "kornia-rs"
+      ]
     },
     {
       "repo": "reddit-agent",
       "name": "reddit-agent",
-      "line": "A local model shortlists leads. A person reviews and sends every reply."
+      "line": "A local model shortlists leads. A person reviews and sends every reply.",
+      "status": "Reading posts",
+      "hue": "blue"
     },
     {
       "repo": "scrapedcasestudy",
       "name": "scrapedcasestudy",
-      "line": "350 marketing case studies, each kept with its sources."
+      "line": "350 marketing case studies, each kept with its sources.",
+      "status": "Opening 350 files",
+      "hue": "amber",
+      "rows": [
+        "scraped",
+        "casestudy"
+      ]
     },
     {
       "repo": "FAIObservation",
       "name": "FAIObservation",
-      "line": "AI fundamentals, from graph search to clustering."
+      "line": "AI fundamentals, from graph search to clustering.",
+      "status": "Searching graph",
+      "hue": "violet",
+      "rows": [
+        "FAI",
+        "Observation"
+      ]
     },
     {
       "repo": "kickload_dashboard",
       "name": "KickLoad",
-      "line": "A Flutter app for load test results. Team project."
+      "line": "A Flutter app for load test results. Team project.",
+      "status": "Sending traffic",
+      "hue": "red"
     },
     {
       "repo": "MindBridge",
       "name": "MindBridge",
-      "line": "A student wellbeing platform. Team project."
+      "line": "A student wellbeing platform. Team project.",
+      "status": "Checking in",
+      "hue": "cyan"
     },
     {
       "repo": "UrjaBandhu",
       "name": "UrjaBandhu",
-      "line": "Helps people understand electricity bills. Team project."
+      "line": "Helps people understand electricity bills. Team project.",
+      "status": "Reading meter",
+      "hue": "green"
     }
   ],
   "principles": [
@@ -157,49 +188,65 @@
       "name": "Consistency first",
       "project": "StreamForge",
       "line": "If the brokers lose their majority, writes are refused rather than risk two leaders.",
-      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75"
+      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75",
+      "status": "Counting votes",
+      "hue": "cyan"
     },
     {
       "name": "Replication",
       "project": "StreamForge",
       "line": "Consumers only see messages that every in-sync replica already has.",
-      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42"
+      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42",
+      "status": "Syncing replicas",
+      "hue": "green"
     },
     {
       "name": "Fault tolerance",
       "project": "StreamForge",
       "line": "When a leader dies, an in-sync replica takes over. A test kills one to prove it.",
-      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270"
+      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270",
+      "status": "Electing a leader",
+      "hue": "red"
     },
     {
       "name": "Data integrity",
       "project": "StreamForge",
       "line": "Every record carries a checksum, so corruption is caught when it is read.",
-      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91"
+      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91",
+      "status": "Checking CRC32",
+      "hue": "amber"
     },
     {
       "name": "Bounded input",
       "project": "StreamForge",
       "line": "A message over 1 MB is rejected from its header, before the body is processed.",
-      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33"
+      "url": "https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33",
+      "status": "Reading header",
+      "hue": "blue"
     },
     {
       "name": "Partitioning",
       "project": "Marine Command",
       "line": "Vessel history is split by month, so time-based queries can skip old data.",
-      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50"
+      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50",
+      "status": "Opening this month",
+      "hue": "pink"
     },
     {
       "name": "Durable events",
       "project": "Marine Command",
       "line": "Alerts are saved before they are sent. After an outage, missed ones are replayed.",
-      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149"
+      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149",
+      "status": "Replaying alerts",
+      "hue": "violet"
     },
     {
       "name": "Least privilege",
       "project": "Marine Command",
       "line": "The app's database role can add readings, but it can't alter an alert.",
-      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205"
+      "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205",
+      "status": "Checking access",
+      "hue": "lime"
     }
   ],
   "pipeline": [
@@ -228,32 +275,44 @@
     {
       "name": "Operational excellence",
       "line": "Every change must pass automated checks before it goes live.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/.github/workflows/release.yml"
+      "url": "https://github.com/sagm07/sagm07/blob/main/.github/workflows/release.yml",
+      "status": "Running checks",
+      "hue": "amber"
     },
     {
       "name": "Security",
       "line": "No trackers, logins or outside scripts. A content policy makes the browser block them.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/docs/index.html"
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/index.html",
+      "status": "Blocking trackers",
+      "hue": "red"
     },
     {
       "name": "Reliability",
       "line": "Static files, with no server to crash. If the animation fails, every link still works.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/check_page.js"
+      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/check_page.js",
+      "status": "Serving files",
+      "hue": "green"
     },
     {
       "name": "Performance efficiency",
       "line": "The animation runs off the main thread, and slow devices draw fewer dots.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/docs/worker.js"
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/worker.js",
+      "status": "Drawing dots",
+      "hue": "cyan"
     },
     {
       "name": "Cost optimization",
       "line": "No servers, databases or paid services, so it costs nothing to run.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/build.py"
+      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/build.py",
+      "status": "Counting servers",
+      "hue": "lime"
     },
     {
       "name": "Sustainability",
       "line": "Drawing pauses in a hidden tab, and stays still if you prefer less motion.",
-      "url": "https://github.com/sagm07/sagm07/blob/main/docs/world.js"
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/world.js",
+      "status": "Saving power",
+      "hue": "violet"
     }
   ]
 }

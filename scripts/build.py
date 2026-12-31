@@ -2,10 +2,12 @@
 
     python scripts/build.py           write docs/index.html and README.md
     python scripts/build.py --check   fail if either page is out of date
-Needs: pip install pyfiglet
+Needs: pip install pyfiglet fonttools brotli pillow
 """
-import base64, html, json, re, sys
+import base64, html, io, json, re, sys
 from pathlib import Path
+from fontTools.ttLib import TTFont
+from PIL import ImageFont
 from ascii_text import paths, svg
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +15,17 @@ DATA = json.loads((ROOT / "scripts/projects.json").read_text(encoding="utf-8"))
 HUB, AWS = "https://github.com/sagm07/", "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
 e = html.escape
 NOTE = "This universe is a small system too. I review it against the six pillars of the {} It's my own review, not a certification."
+
+
+def plain_font(file):
+    font, out = TTFont(ROOT / "docs/art" / file), io.BytesIO()
+    font.flavor = None
+    font.save(out)
+    out.seek(0)
+    return ImageFont.truetype(out, 100, layout_engine=ImageFont.Layout.BASIC)
+
+
+WIDTHS = plain_font("krona-one.woff2")
 
 
 def link(p):
@@ -23,11 +36,19 @@ def heading(text):
     return f'<h2 aria-label="{e(text)}">' + "".join(svg(w.upper()) for w in text.split()) + "</h2>"
 
 
+def tile(p):
+    """A little CRT screen: what it does, its name in wide type, and a loading bar."""
+    words = p.get("rows") or p["name"].replace("-", "- ").split()
+    widest = max(WIDTHS.getlength(w) for w in words) / 100      # in ems, so the name can fill its tile
+    lines = "".join(f"<p>{e(x.strip())}</p>" for x in re.findall(r".+?[.](?= |$)", p["line"]))
+    name = " ".join(f"<span>{e(w)}</span>" for w in words) if " " in p["name"] else "".join(f"<span>{e(w)}</span>" for w in words)
+    label = f'<p class="by">{e(p["project"])}</p>' if "project" in p else ""
+    return (f'      <a class="tile {p["hue"]}" style="--n:{max(widest, 4.6):.2f}" href="{e(link(p))}"><div class="log">{lines}</div>'
+            f'<div class="name"><h3>{name}</h3>{label}</div><div class="load" aria-hidden="true">{e(p["status"])}..<i></i></div></a>\n')
+
+
 def small(items):
-    return "".join(
-        f'      <a class="box" href="{e(link(p))}"><div><h3>{e(p["name"])}</h3>'
-        + (f'<p class="field">{e(p["project"])}</p>' if "project" in p else "")
-        + f'<p>{e(p["line"])}</p></div></a>\n' for p in items)
+    return "".join(map(tile, items))
 
 
 def band(title, intro, body, anchor=""):
@@ -36,7 +57,7 @@ def band(title, intro, body, anchor=""):
 
 
 def site():
-    main = "".join(f'''      <a class="box" href="{e(link(p))}">
+    main = "".join(f'''      <a class="box {p["hue"]}" href="{e(link(p))}">
       <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/{p["art"]}.png"><img src="art/{p["art"]}.webp" alt="" width="640" height="240" loading="lazy" decoding="async"></picture>
       <div><h3>{e(p["name"])}</h3><p class="field">{e(p["field"])}</p><p>{e(p["line"])}</p><p class="fact">{e(p["fact"])}</p></div>
     </a>
@@ -46,8 +67,8 @@ def site():
     grid = lambda items, cls="": f'    <div class="grid{cls}">\n{small(items)}    </div>\n'
     cards = f'    <div class="grid main">\n{main}    </div>\n'
     planets = "".join(f'''    <a class="planet" style="--x:{p["wide"][0]};--y:{p["wide"][1]};--tx:{p["tall"][0]};--ty:{p["tall"][1]}" href="{e(link(p))}"><i data-c="{p["colour"]}"></i>{e(p["short"])}</a>\n''' for p in DATA["main"])
-    font = base64.b64encode((ROOT / "docs/art/vt323.woff2").read_bytes()).decode()
-    font = f"@font-face{{font-family:VT323;src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
+    face = lambda name, file: f"@font-face{{font-family:{name};src:url(data:font/woff2;base64,{base64.b64encode((ROOT / 'docs/art' / file).read_bytes()).decode()}) format('woff2')}}\n"
+    font = face("VT323", "vt323.woff2") + face("Krona", "krona-one.woff2")
     bands = (band("My projects", "Every box opens its repository. More on my " + f'<a href="{HUB[:-1]}">GitHub profile</a>.', cards, ' id="projects"') + band("How I built it", NOTE.format(aws), flow + grid(DATA["pillars"], " six"), ' id="built"')
              + band("How I design systems", "Each principle opens the lines of code that apply it.", grid(DATA["principles"]))
              + band("Further out", "", grid(DATA["rest"])))
