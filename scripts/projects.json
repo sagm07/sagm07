@@ -147,5 +147,59 @@
       "line": "The app's database role can add readings, but it can't alter an alert.",
       "url": "https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205"
     }
+  ],
+  "pipeline": [
+    [
+      "projects.json",
+      "one source of truth"
+    ],
+    [
+      "build.py",
+      "writes both pages"
+    ],
+    [
+      "checks",
+      "block a bad release"
+    ],
+    [
+      "CDN",
+      "serves static files"
+    ],
+    [
+      "you",
+      "no server in between"
+    ]
+  ],
+  "pillars": [
+    {
+      "name": "Operational excellence",
+      "line": "Every change must pass automated checks before it goes live.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/.github/workflows/release.yml"
+    },
+    {
+      "name": "Security",
+      "line": "No trackers, logins or outside scripts. A content policy makes the browser block them.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/index.html"
+    },
+    {
+      "name": "Reliability",
+      "line": "Static files, with no server to crash. If the animation fails, every link still works.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/check_page.js"
+    },
+    {
+      "name": "Performance efficiency",
+      "line": "The first load has a 1.5 MB limit, and slow devices draw fewer dots.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/world.js"
+    },
+    {
+      "name": "Cost optimization",
+      "line": "No servers, databases or paid services, so it costs nothing to run.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/scripts/build.py"
+    },
+    {
+      "name": "Sustainability",
+      "line": "Drawing pauses in a hidden tab, and stays still if you prefer less motion.",
+      "url": "https://github.com/sagm07/sagm07/blob/main/docs/world.js"
+    }
   ]
 }

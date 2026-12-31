@@ -1,0 +1,36 @@
+name: release
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install pyfiglet==1.0.4
+      - run: npm install --no-save playwright@1.49.1 axe-core@4.10.2
+      - run: npx playwright install --with-deps chromium
+      - name: Pages match the data file
+        run: python scripts/build.py --check
+      - name: Every link opens
+        run: python scripts/check_links.py
+      - name: The site works in a browser
+        run: node scripts/check_page.js
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Send docs to the hosted branch
+        run: git push --force origin "$(git subtree split --prefix docs HEAD)":refs/heads/gh-pages
