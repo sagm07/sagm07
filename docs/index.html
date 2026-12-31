@@ -34,12 +34,13 @@ h1{font-size:clamp(38px,4.2vw,58px);line-height:1;letter-spacing:-.035em;font-we
 .box p{margin:5px 0 0;color:var(--dim);font-size:15px}
 .box p.field{color:var(--pink);font-size:14px;margin-top:1px}
 .box p.fact{color:var(--ink);font-weight:600}
-#more{margin-top:72px}
-#more>h2{font-size:32px;letter-spacing:-.025em;margin:0 0 18px;line-height:1.1}
-#rest{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
-#rest .box div{padding:14px 16px 16px}#rest h3{font-size:18px}
-@media(max-width:1080px){#universe{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"me me" "cat cat" "a b" "c d" "e f";min-height:0}#me{padding-top:28px}#cat{height:min(56vh,500px)}.box img{flex-basis:150px;height:150px}#rest{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){main{padding-inline:16px}#universe{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "cat" "a" "b" "c" "d" "e" "f"}h1{font-size:44px}#cat{height:370px}#rest{grid-template-columns:minmax(0,1fr)}#more{margin-top:52px}}
+.band{margin-top:72px}
+.band>h2{font-size:32px;letter-spacing:-.025em;margin:0 0 18px;line-height:1.1}
+.band>.intro{margin:-10px 0 18px;color:var(--dim)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid .box div{padding:14px 16px 16px}.grid h3{font-size:18px}
+@media(max-width:1080px){#universe{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"me me" "cat cat" "a b" "c d" "e f";min-height:0}#me{padding-top:28px}#cat{height:min(56vh,500px)}.box img{flex-basis:150px;height:150px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main{padding-inline:16px}#universe{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "cat" "a" "b" "c" "d" "e" "f"}h1{font-size:44px}#cat{height:370px}.grid{grid-template-columns:minmax(0,1fr)}.band{margin-top:52px}}
 @media(prefers-reduced-motion:reduce){.box{transition:none}.box:hover{transform:none}}
 </style>
 </head>
@@ -78,9 +79,23 @@ h1{font-size:clamp(38px,4.2vw,58px);line-height:1;letter-spacing:-.035em;font-we
       <div><h2>4thrv.ai</h2><p class="field">LLM apps</p><p>A study companion that adapts when practice turns into stress.</p><p class="fact">Checks its own replies for quality</p></div>
     </a>
   </section>
-  <section id="more">
+  <section class="band">
+    <h2>How I design systems</h2>
+    <p class="intro">Each principle opens the lines of code that apply it.</p>
+    <div class="grid">
+      <a class="box" href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75"><div><h3>Consistency first</h3><p class="field">StreamForge</p><p>If the brokers lose their majority, writes are refused rather than risk two leaders.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42"><div><h3>Replication</h3><p class="field">StreamForge</p><p>Consumers only see messages that every in-sync replica already has.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270"><div><h3>Fault tolerance</h3><p class="field">StreamForge</p><p>When a leader dies, an in-sync replica takes over. A test kills one to prove it.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91"><div><h3>Data integrity</h3><p class="field">StreamForge</p><p>Every record carries a checksum, so corruption is caught when it is read.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33"><div><h3>Bounded input</h3><p class="field">StreamForge</p><p>A message over 1 MB is rejected from its header, before the body is processed.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50"><div><h3>Partitioning</h3><p class="field">Marine Command</p><p>Vessel history is split by month, so time-based queries can skip old data.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149"><div><h3>Durable events</h3><p class="field">Marine Command</p><p>Alerts are saved before they are sent. After an outage, missed ones are replayed.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205"><div><h3>Least privilege</h3><p class="field">Marine Command</p><p>The app&#x27;s database role can add readings, but it can&#x27;t alter an alert.</p></div></a>
+    </div>
+  </section>
+  <section class="band">
     <h2>Further out</h2>
-    <div id="rest">
+    <div class="grid">
       <a class="box" href="https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx"><div><h3>kornia-rs</h3><p>SmolVLM2&#x27;s vision encoder on ONNX Runtime, in Rust. On my fork.</p></div></a>
       <a class="box" href="https://github.com/sagm07/reddit-agent"><div><h3>reddit-agent</h3><p>A local model shortlists leads. A person reviews and sends every reply.</p></div></a>
       <a class="box" href="https://github.com/sagm07/scrapedcasestudy"><div><h3>scrapedcasestudy</h3><p>350 marketing case studies, each kept with its sources.</p></div></a>

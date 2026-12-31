@@ -15,18 +15,22 @@ Every box opens its repository. **[See them in orbit](https://sagm07.github.io/s
 <a href="https://github.com/sagm07/marinecommand"><img src="assets/marine.gif" width="410" alt="Marine Command, real-time systems. Live vessel tracking, with geofence rules inside PostGIS. Saves every alert before sending it."></a>
 <a href="https://github.com/sagm07/4thrv.ai"><img src="assets/4thrv.gif" width="410" alt="4thrv.ai, llm apps. A study companion that adapts when practice turns into stress. Checks its own replies for quality."></a>
 
-## Look at the code
+## How I design systems
 
-If you have five minutes, start with one of these.
+Each link opens the lines of code that apply the principle.
 
-| To see | Open |
-| :-- | :-- |
-| Replication and in-sync replicas | [ReplicaManager.java](https://github.com/sagm07/StreamForge/blob/main/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java) |
-| What a system promises, and what it doesn't | [StreamForge guarantees](https://github.com/sagm07/StreamForge/blob/main/docs/05-guarantees.md) |
-| Schedule optimization under uncertainty | [optimization_engine.py](https://github.com/sagm07/SolarOS/blob/main/ml/optimization_engine.py) |
-| Alert rules inside the database | [PostGIS migration](https://github.com/sagm07/marinecommand/blob/main/backend/migrations/002_phase4_7.sql) |
-| Camera motion from matched features | [pose.py](https://github.com/sagm07/NeuralSceneReconstruction/blob/main/vision/pose.py) |
-| A 3D engine with no libraries | [world.js](docs/world.js), which draws the art on this page |
+| Principle | In practice | See it in |
+| :-- | :-- | :-- |
+| **Consistency first** | If the brokers lose their majority, writes are refused rather than risk two leaders. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75) |
+| **Replication** | Consumers only see messages that every in-sync replica already has. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42) |
+| **Fault tolerance** | When a leader dies, an in-sync replica takes over. A test kills one to prove it. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270) |
+| **Data integrity** | Every record carries a checksum, so corruption is caught when it is read. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91) |
+| **Bounded input** | A message over 1 MB is rejected from its header, before the body is processed. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33) |
+| **Partitioning** | Vessel history is split by month, so time-based queries can skip old data. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50) |
+| **Durable events** | Alerts are saved before they are sent. After an outage, missed ones are replayed. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149) |
+| **Least privilege** | The app's database role can add readings, but it can't alter an alert. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205) |
+
+Prefer algorithms? Read the [SolarOS schedule optimizer](https://github.com/sagm07/SolarOS/blob/main/ml/optimization_engine.py), the [camera pose estimator](https://github.com/sagm07/NeuralSceneReconstruction/blob/main/vision/pose.py) or [world.js](docs/world.js), the 3D engine that draws the art on this page.
 
 ## Further out
 
