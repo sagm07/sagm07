@@ -7,9 +7,17 @@ Hi, I'm **Sagarika Mishra**. I build AI agents, computer vision pipelines and th
 
 What interests me most in AI is everything around the model: which numbers it was given, what it does when it is unsure, and whether you can check its answer. That's why Bloop, my model auditor, calculates every metric in code before an LLM sees it.
 
+## Meet Sage
+
+<a href="https://sagm07.github.io/sagm07/"><img src="assets/sage-tour.gif" width="100%" alt="Sage, an ASCII robot with a screen for a face, walks through a 3D world made of text, from the StreamForge exhibit to Bloop and NeuralSceneReconstruction."></a>
+
+Sage is a small ASCII robot who walks you through my projects in a 3D world made of text, and answers questions about them.
+
+**[Take the tour](https://sagm07.github.io/sagm07/)**, on a phone or a computer.
+
 ## Start here
 
-Every name is a link. If you only have five minutes, open **[StreamForge](https://github.com/sagm07/StreamForge)**.
+Prefer to read? This is the map. Every name is a link. If you only have five minutes, open **[StreamForge](https://github.com/sagm07/StreamForge)**.
 
 <pre>
 ~/sagm07
@@ -161,4 +169,4 @@ It watches how a conversation shifts. If someone moves from practice questions t
  frontend    Next.js  React  Tailwind CSS
 ```
 
-<sub>The knot at the top is a real 3D surface, lit and drawn in text characters by <a href="scripts/render_hero.py">this script</a>.</sub>
+<sub>The knot at the top is a real 3D surface, lit and drawn in text characters by <a href="scripts/render_hero.py">this script</a>. Sage runs entirely in your browser, from <a href="docs">this folder</a>.</sub>
