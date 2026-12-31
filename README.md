@@ -1,12 +1,12 @@
 <a href="https://sagm07.github.io/sagm07/"><img src="assets/hero.svg" width="100%" alt="Sagarika Mishra: AI agents, computer vision, distributed systems. Sage, a sparkling cat drawn in glowing dots, sits beside the name."></a>
 
-Hi, I'm **Sagarika Mishra**. I build distributed systems, machine learning tools and computer vision, mostly in Python, Java and TypeScript.
+<samp>Hi, I'm <b>Sagarika Mishra</b>. I build distributed systems, machine learning tools and computer vision, mostly in Python, Java and TypeScript.</samp>
 
-I like working close to the fundamentals. I built a message broker to understand leader election, and a 3D reconstruction pipeline to understand camera geometry. In AI, I care most about whether you can check the answer, so my model auditor calculates every metric in code before an LLM sees it.
+<samp>I like working close to the fundamentals. I built a message broker to understand leader election, and a 3D reconstruction pipeline to understand camera geometry. In AI, I care most about whether you can check the answer, so my model auditor calculates every metric in code before an LLM sees it.</samp>
 
-## My universe
+<h2><img src="assets/h-universe.svg" width="100%" alt="My universe"></h2>
 
-Every box opens its repository. **[See them in orbit](https://sagm07.github.io/sagm07/)**
+<samp>Every box opens its repository. <b><a href="https://sagm07.github.io/sagm07/">See them in orbit</a></b></samp>
 
 <a href="https://github.com/sagm07/StreamForge"><img src="assets/streamforge.gif" width="410" alt="StreamForge, distributed systems. Event streaming built from scratch in Java 21, with replication and leader failover. 258 tests passing."></a>
 <a href="https://github.com/sagm07/bloop"><img src="assets/bloop.gif" width="410" alt="Bloop, ai agents. An AI agent that finds where a model fails, and why. Metrics come from code, never the LLM."></a>
@@ -15,36 +15,36 @@ Every box opens its repository. **[See them in orbit](https://sagm07.github.io/s
 <a href="https://github.com/sagm07/marinecommand"><img src="assets/marine.gif" width="410" alt="Marine Command, real-time systems. Live vessel tracking, with geofence rules inside PostGIS. Saves every alert before sending it."></a>
 <a href="https://github.com/sagm07/4thrv.ai"><img src="assets/4thrv.gif" width="410" alt="4thrv.ai, llm apps. A study companion that adapts when practice turns into stress. Checks its own replies for quality."></a>
 
-## How I design systems
+<h2><img src="assets/h-design.svg" width="100%" alt="How I design systems"></h2>
 
-Each link opens the lines of code that apply the principle.
+<samp>Each link opens the lines of code that apply the principle.</samp>
 
-| Principle | In practice | See it in |
+| <samp>Principle</samp> | <samp>In practice</samp> | <samp>See it in</samp> |
 | :-- | :-- | :-- |
-| **Consistency first** | If the brokers lose their majority, writes are refused rather than risk two leaders. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75) |
-| **Replication** | Consumers only see messages that every in-sync replica already has. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42) |
-| **Fault tolerance** | When a leader dies, an in-sync replica takes over. A test kills one to prove it. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270) |
-| **Data integrity** | Every record carries a checksum, so corruption is caught when it is read. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91) |
-| **Bounded input** | A message over 1 MB is rejected from its header, before the body is processed. | [StreamForge](https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33) |
-| **Partitioning** | Vessel history is split by month, so time-based queries can skip old data. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50) |
-| **Durable events** | Alerts are saved before they are sent. After an outage, missed ones are replayed. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149) |
-| **Least privilege** | The app's database role can add readings, but it can't alter an alert. | [Marine Command](https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205) |
+| <samp><b>Consistency first</b></samp> | <samp>If the brokers lose their majority, writes are refused rather than risk two leaders.</samp> | <samp><a href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/handler/RequestDispatcher.java#L70-L75">StreamForge</a></samp> |
+| <samp><b>Replication</b></samp> | <samp>Consumers only see messages that every in-sync replica already has.</samp> | <samp><a href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/main/java/com/streamforge/broker/replication/ReplicaManager.java#L25-L42">StreamForge</a></samp> |
+| <samp><b>Fault tolerance</b></samp> | <samp>When a leader dies, an in-sync replica takes over. A test kills one to prove it.</samp> | <samp><a href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/broker/src/test/java/com/streamforge/broker/validation/ThreeBrokerValidationTest.java#L270">StreamForge</a></samp> |
+| <samp><b>Data integrity</b></samp> | <samp>Every record carries a checksum, so corruption is caught when it is read.</samp> | <samp><a href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/common/src/main/java/com/streamforge/common/record/RecordCodec.java#L79-L91">StreamForge</a></samp> |
+| <samp><b>Bounded input</b></samp> | <samp>A message over 1 MB is rejected from its header, before the body is processed.</samp> | <samp><a href="https://github.com/sagm07/StreamForge/blob/16642d36e741809abf6b289d7dafc1a747910d47/network/src/main/java/com/streamforge/network/codec/FrameCodec.java#L30-L33">StreamForge</a></samp> |
+| <samp><b>Partitioning</b></samp> | <samp>Vessel history is split by month, so time-based queries can skip old data.</samp> | <samp><a href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L50">Marine Command</a></samp> |
+| <samp><b>Durable events</b></samp> | <samp>Alerts are saved before they are sent. After an outage, missed ones are replayed.</samp> | <samp><a href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/app.py#L141-L149">Marine Command</a></samp> |
+| <samp><b>Least privilege</b></samp> | <samp>The app's database role can add readings, but it can't alter an alert.</samp> | <samp><a href="https://github.com/sagm07/marinecommand/blob/bf3d91a1f08bd65a72fd08b7f2701054f7ec1b43/backend/migrations/002_phase4_7.sql#L205">Marine Command</a></samp> |
 
-Prefer algorithms? Read the [SolarOS schedule optimizer](https://github.com/sagm07/SolarOS/blob/main/ml/optimization_engine.py), the [camera pose estimator](https://github.com/sagm07/NeuralSceneReconstruction/blob/main/vision/pose.py) or [world.js](docs/world.js), the 3D engine that draws the art on this page.
+<samp>Prefer algorithms? Read the <a href="https://github.com/sagm07/SolarOS/blob/main/ml/optimization_engine.py">SolarOS schedule optimizer</a>, the <a href="https://github.com/sagm07/NeuralSceneReconstruction/blob/main/vision/pose.py">camera pose estimator</a> or <a href="docs/world.js">world.js</a>, the 3D engine that draws the art on this page.</samp>
 
-## Further out
+<h2><img src="assets/h-further.svg" width="100%" alt="Further out"></h2>
 
-| Project | What it is |
+| <samp>Project</samp> | <samp>What it is</samp> |
 | :-- | :-- |
-| [kornia-rs](https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx) | SmolVLM2's vision encoder on ONNX Runtime, in Rust. On my fork. |
-| [reddit-agent](https://github.com/sagm07/reddit-agent) | A local model shortlists leads. A person reviews and sends every reply. |
-| [scrapedcasestudy](https://github.com/sagm07/scrapedcasestudy) | 350 marketing case studies, each kept with its sources. |
-| [FAIObservation](https://github.com/sagm07/FAIObservation) | AI fundamentals, from graph search to clustering. |
-| [KickLoad](https://github.com/sagm07/kickload_dashboard) | A Flutter app for load test results. Team project. |
-| [MindBridge](https://github.com/sagm07/MindBridge) | A student wellbeing platform. Team project. |
-| [UrjaBandhu](https://github.com/sagm07/UrjaBandhu) | Helps people understand electricity bills. Team project. |
+| <samp><a href="https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx">kornia-rs</a></samp> | <samp>SmolVLM2's vision encoder on ONNX Runtime, in Rust. On my fork.</samp> |
+| <samp><a href="https://github.com/sagm07/reddit-agent">reddit-agent</a></samp> | <samp>A local model shortlists leads. A person reviews and sends every reply.</samp> |
+| <samp><a href="https://github.com/sagm07/scrapedcasestudy">scrapedcasestudy</a></samp> | <samp>350 marketing case studies, each kept with its sources.</samp> |
+| <samp><a href="https://github.com/sagm07/FAIObservation">FAIObservation</a></samp> | <samp>AI fundamentals, from graph search to clustering.</samp> |
+| <samp><a href="https://github.com/sagm07/kickload_dashboard">KickLoad</a></samp> | <samp>A Flutter app for load test results. Team project.</samp> |
+| <samp><a href="https://github.com/sagm07/MindBridge">MindBridge</a></samp> | <samp>A student wellbeing platform. Team project.</samp> |
+| <samp><a href="https://github.com/sagm07/UrjaBandhu">UrjaBandhu</a></samp> | <samp>Helps people understand electricity bills. Team project.</samp> |
 
-## Toolbox
+<h2><img src="assets/h-toolbox.svg" width="100%" alt="Toolbox"></h2>
 
 ```text
  languages   Python  Java  TypeScript  JavaScript  SQL

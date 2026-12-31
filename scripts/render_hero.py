@@ -1,14 +1,15 @@
-"""Build the animated hero SVG: a name set in dots, and Sage beside it.
+"""Build the animated hero SVG: a name in ASCII lettering, and Sage beside it.
 
     node scripts/render_art.js frames
-    python scripts/render_hero.py frames/cat.json path/to/BoldFont.ttf
+    python scripts/render_hero.py frames/cat.json
 
 The cat's dots come from the tour's 3D world. The result is one SVG with CSS
 animation only: no scripts and no web fonts.
 """
-import json, math, random, sys
+import base64, json, math, random, sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+
+from ascii_text import paths
 
 W, H, PITCH = 880, 360, 3.35
 PINK, GREY = "#ff8ecb", "#b9b9c6"
@@ -19,25 +20,13 @@ def dots(points):
     return "".join(f"M{x:.1f} {y:.1f}h0" for x, y in points)
 
 
-def word(text, font_path, size, x0, y0):
-    font = ImageFont.truetype(font_path, size * 4)
-    box = font.getbbox(text)
-    img = Image.new("L", (box[2] + 8, box[3] + 8))
-    ImageDraw.Draw(img).text((0, 0), text, font=font, fill=255)
-    pts, step = [], PITCH * 4
-    for r in range(int(img.height / step)):
-        for c in range(int(img.width / step)):
-            if img.getpixel((int((c + .5) * step), int((r + .5) * step))) > 120:
-                pts.append((x0 + c * PITCH + (-.2 if c & 1 else .2), y0 + r * PITCH + (1.5 - r % 4) * .14))
-    return pts
-
-
 def star(x, y, size, delay, dur):
     return (f'<g transform="translate({x:.0f} {y:.0f}) scale({size / 60:.2f})"><g class="tw" style="animation-delay:-{delay:.1f}s;animation-duration:{dur:.1f}s">'
             '<circle r="20" fill="url(#g)"/><path fill="#fff" d="M-42-42Q-7-9 0-3Q7-9 42-42Q9-7 3 0Q9 7 42 42Q7 9 0 3Q-7 9-42 42Q-9 7-3 0Q-9-7-42-42Z"/></g></g>')
 
 
-def main(cat_file, font):
+def main(cat_file):
+    font = base64.b64encode((Path(__file__).resolve().parent.parent / "docs/art/vt323.woff2").read_bytes()).decode()
     cat = json.loads(Path(cat_file).read_text())
     xs = [d[0] for f in cat for d in f]; ys = [d[1] for f in cat for d in f]
     dx, dy = W - 28 - max(xs), H - 22 - max(ys)
@@ -76,17 +65,19 @@ def main(cat_file, font):
     edge = [(x + dx, y + dy) for x, y, light, colour in cat[0] if light > .9 and colour == 0]
     glints = [star(*random.choice(edge), random.uniform(8, 17), random.uniform(0, 4), random.uniform(1.6, 3.6)) for _ in range(26)]
 
-    name = word("Sagarika", font, 112, 30, 26) + word("Mishra", font, 112, 30, 132)
+    b1, s1, *_ = paths("SAGARIKA", 30, 48, 7.9, 17)
+    b2, s2, *_ = paths("MISHRA", 30, 158, 7.9, 17)
+    name = [(random.uniform(34, 490), random.choice((52, 100, 145, 165, 215, 255))) for _ in range(20)]
     letters = [star(*random.choice(name), random.uniform(8, 18), random.uniform(0, 5), random.uniform(2, 4.5)) for _ in range(14)]
     sky = [star(x, y, s, d, 4.5) for x, y, s, d in ((846, 52, 44, 0), (812, 104, 14, 2), (520, 52, 34, 1.4), (500, 300, 16, 3), (560, 132, 12, .7))]
 
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">
-<title id="t">Sagarika Mishra, in glowing dots. AI agents, computer vision, distributed systems. Sage, a sparkling dotted cat, sits beside the name and swishes her tail.</title>
+<title id="t">Sagarika Mishra, in ASCII lettering. AI agents, computer vision, distributed systems. Sage, a sparkling dotted cat, sits beside the name and swishes her tail.</title>
 <defs><radialGradient id="g"><stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 <style>
 path{{stroke-linecap:round;fill:none}}
-.n{{stroke:#fff;stroke-width:2.7}}.o{{stroke:#fff;stroke-width:2.9}}.p{{stroke:{PINK};stroke-width:2.8}}.q{{stroke:#8f93ad;stroke-width:1.8}}.l{{stroke:#5d607a;stroke-width:1.1}}.h{{stroke:{GREY};stroke-width:7}}
-text{{font:600 16.5px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#fff}}
+@font-face{{font-family:V;src:url(data:font/woff2;base64,{font})}}.b{{fill:#fff}}.s{{stroke:{PINK};stroke-width:1.1}}.o{{stroke:#fff;stroke-width:2.9}}.p{{stroke:{PINK};stroke-width:2.8}}.q{{stroke:#8f93ad;stroke-width:1.8}}.l{{stroke:#5d607a;stroke-width:1.1}}.h{{stroke:{GREY};stroke-width:7}}
+text{{font:25px V,monospace;fill:#fff}}.c{{fill:{PINK};animation:k 1.1s step-end infinite}}@keyframes k{{50%{{opacity:0}}}}
 .f{{visibility:hidden;animation:f {seconds}s step-end infinite alternate}}
 @keyframes f{{0%{{visibility:visible}}{100 / n:.3f}%{{visibility:hidden}}100%{{visibility:hidden}}}}
 .tw path{{fill:#fff}}.tw{{animation:w 3s ease-in-out infinite}}@keyframes w{{0%,100%{{opacity:.08;transform:scale(.55)}}50%{{opacity:1;transform:scale(1)}}}}
@@ -96,14 +87,15 @@ text{{font:600 16.5px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mo
 <path class="l" d="{dots(lines)}"/><path class="h" d="{dots(nodes)}"/>{"".join(pulses)}
 <path stroke="#000" stroke-width="5" d="{mask}"/>
 <g id="c">{"".join(frames)}</g>
-<path stroke="#000" stroke-width="9" d="{dots(name)}"/><path class="n" d="{dots(name)}"/>
-<text x="32" y="292" textLength="452">AI agents / computer vision / distributed systems</text>
+<path class="b" d="{b1}{b2}"/><path class="s" d="{s1}{s2}"/>
+<text x="30" y="302">&gt; AI agents, vision, distributed systems</text><rect class="c" x="428" y="284" width="11" height="21"/>
 {"".join(sky + letters + glints)}
+<path stroke="#000" stroke-opacity=".28" stroke-width="1.6" d="{"".join(f"M0 {y}H{W}" for y in range(3, H, 4))}"/>
 </svg>
 '''
     out = Path(__file__).resolve().parent.parent / "assets/hero.svg"
     out.write_text(svg, encoding="utf-8")
-    print(out.name, f"{len(svg) / 1024:.0f} KB", len(name), "dots in the name")
+    print(out.name, f"{len(svg) / 1024:.0f} KB")
 
 
-main(*sys.argv[1:3])
+main(sys.argv[1])
