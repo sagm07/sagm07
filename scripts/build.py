@@ -25,7 +25,7 @@ def plain_font(file):
     return ImageFont.truetype(out, 100, layout_engine=ImageFont.Layout.BASIC)
 
 
-WIDTHS = plain_font("krona-one.woff2")
+WIDTHS = plain_font("arcade.woff2")
 
 
 def link(p):
@@ -37,14 +37,14 @@ def heading(text):
 
 
 def tile(p):
-    """A little CRT screen: what it does, its name in wide type, and a loading bar."""
+    """A little CRT screen: what it does, its name in wide type, and the project behind it."""
     words = p.get("rows") or p["name"].replace("-", "- ").split()
     widest = max(WIDTHS.getlength(w) for w in words) / 100      # in ems, so the name can fill its tile
     lines = "".join(f"<p>{e(x.strip())}</p>" for x in re.findall(r".+?[.](?= |$)", p["line"]))
     name = " ".join(f"<span>{e(w)}</span>" for w in words) if " " in p["name"] else "".join(f"<span>{e(w)}</span>" for w in words)
     label = f'<p class="by">{e(p["project"])}</p>' if "project" in p else ""
-    return (f'      <a class="tile {p["hue"]}" style="--n:{max(widest, 4.6):.2f}" href="{e(link(p))}"><div class="log">{lines}</div>'
-            f'<div class="name"><h3>{name}</h3>{label}</div><div class="load" aria-hidden="true">{e(p["status"])}..<i></i></div></a>\n')
+    return (f'      <a class="tile {p["hue"]}" style="--n:{max(widest, 7):.2f}" href="{e(link(p))}">'
+            f'<div class="name"><h3>{name}</h3>{label}</div><div class="log">{lines}</div></a>\n')
 
 
 def small(items):
@@ -68,10 +68,10 @@ def site():
     cards = f'    <div class="grid main">\n{main}    </div>\n'
     planets = "".join(f'''    <a class="planet" style="--x:{p["wide"][0]};--y:{p["wide"][1]};--tx:{p["tall"][0]};--ty:{p["tall"][1]}" href="{e(link(p))}"><i data-c="{p["colour"]}"></i>{e(p["short"])}</a>\n''' for p in DATA["main"])
     face = lambda name, file: f"@font-face{{font-family:{name};src:url(data:font/woff2;base64,{base64.b64encode((ROOT / 'docs/art' / file).read_bytes()).decode()}) format('woff2')}}\n"
-    font = face("VT323", "vt323.woff2") + face("Krona", "krona-one.woff2")
+    font = face("VT323", "vt323.woff2") + face("Arcade", "arcade.woff2")
     bands = (band("My projects", "Every box opens its repository. More on my " + f'<a href="{HUB[:-1]}">GitHub profile</a>.', cards, ' id="projects"') + band("How I built it", NOTE.format(aws), flow + grid(DATA["pillars"], " six"), ' id="built"')
              + band("How I design systems", "Each principle opens the lines of code that apply it.", grid(DATA["principles"]))
-             + band("Further out", "", grid(DATA["rest"])))
+             + band("Further out", "", grid(DATA["rest"], " rest")))
     return {"planets": planets, "bands": bands, "font": font}
 
 
