@@ -2,7 +2,7 @@
 // problems, outside requests, or too much weight. Also tests it without scripts.
 const http = require("http"), fs = require("fs"), path = require("path");
 const { chromium } = require(process.env.PLAYWRIGHT || "playwright"), axe = require.resolve(process.env.AXE || "axe-core");
-const ROOT = path.resolve(__dirname, "../docs"), LIMIT = 1.5e6, types = { ".html": "text/html", ".js": "text/javascript", ".gif": "image/gif", ".png": "image/png", ".woff2": "font/woff2" };
+const ROOT = path.resolve(__dirname, "../docs"), LIMIT = 1.5e6, types = { ".html": "text/html", ".js": "text/javascript", ".gif": "image/gif", ".png": "image/png", ".woff2": "font/woff2", ".webp": "image/webp", ".svg": "image/svg+xml" };
 const boxes = Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, "projects.json")))).filter(([k]) => k !== "pipeline").reduce((n, [, v]) => n + v.length, 0);
 const fails = [], expect = (ok, message) => { console.log(ok ? "pass" : "FAIL", message); if (!ok) fails.push(message); };
 
@@ -20,6 +20,7 @@ const fails = [], expect = (ok, message) => { console.log(ok ? "pass" : "FAIL", 
     expect(!outside.length, `${name}: no outside requests ${outside.join(" ")}`);
     expect(bytes < LIMIT, `${name}: ${(bytes / 1e6).toFixed(2)} MB, under ${LIMIT / 1e6} MB`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: nothing overflows sideways`);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("live")), `${name}: the universe comes alive`);
     const shut = await browser.newContext({ viewport: { width, height }, bypassCSP: true }), test = await shut.newPage();
     await test.goto(url, { waitUntil: "networkidle" }); await test.addScriptTag({ path: axe });
     const found = (await test.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] }))).violations;
@@ -27,5 +28,6 @@ const fails = [], expect = (ok, message) => { console.log(ok ? "pass" : "FAIL", 
   }
   const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage(); await plain.goto(url);
   expect(await plain.locator("a.box:visible").count() === boxes, `without scripts: all ${boxes} boxes still link out`);
+  expect(await plain.locator("a.planet:visible").count() === 6 && await plain.locator("#still").evaluate(i => i.naturalWidth > 0), "without scripts: the universe still shows, with its six planets");
   await browser.close(); server.close(); process.exit(fails.length ? 1 : 0);
 })();

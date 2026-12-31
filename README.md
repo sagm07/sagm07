@@ -31,7 +31,7 @@
 | <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/.github/workflows/release.yml">Operational excellence</a></b></samp> | <samp>Every change must pass automated checks before it goes live.</samp> |
 | <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/docs/index.html">Security</a></b></samp> | <samp>No trackers, logins or outside scripts. A content policy makes the browser block them.</samp> |
 | <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/scripts/check_page.js">Reliability</a></b></samp> | <samp>Static files, with no server to crash. If the animation fails, every link still works.</samp> |
-| <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/docs/world.js">Performance efficiency</a></b></samp> | <samp>The first load has a 1.5 MB limit, and slow devices draw fewer dots.</samp> |
+| <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/docs/worker.js">Performance efficiency</a></b></samp> | <samp>The animation runs off the main thread, and slow devices draw fewer dots.</samp> |
 | <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/scripts/build.py">Cost optimization</a></b></samp> | <samp>No servers, databases or paid services, so it costs nothing to run.</samp> |
 | <samp><b><a href="https://github.com/sagm07/sagm07/blob/main/docs/world.js">Sustainability</a></b></samp> | <samp>Drawing pauses in a hidden tab, and stays still if you prefer less motion.</samp> |
 <!-- /build -->

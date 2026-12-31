@@ -4,7 +4,7 @@
     python scripts/build.py --check   fail if either page is out of date
 Needs: pip install pyfiglet
 """
-import html, json, re, sys
+import base64, html, json, re, sys
 from pathlib import Path
 from ascii_text import paths, svg
 
@@ -36,18 +36,22 @@ def band(title, intro, body, anchor=""):
 
 
 def site():
-    main = "".join(f'''    <a class="box" style="grid-area:{p["slot"]}" href="{e(link(p))}">
-      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/{p["art"]}.png"><img src="art/{p["art"]}.gif" alt="" width="880" height="330"></picture>
-      <div><h2>{e(p["name"])}</h2><p class="field">{e(p["field"])}</p><p>{e(p["line"])}</p><p class="fact">{e(p["fact"])}</p></div>
+    main = "".join(f'''      <a class="box" href="{e(link(p))}">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/{p["art"]}.png"><img src="art/{p["art"]}.webp" alt="" width="640" height="240" loading="lazy" decoding="async"></picture>
+      <div><h3>{e(p["name"])}</h3><p class="field">{e(p["field"])}</p><p>{e(p["line"])}</p><p class="fact">{e(p["fact"])}</p></div>
     </a>
 ''' for p in DATA["main"])
     flow = '    <ol class="flow">' + "".join(f"<li>{e(a)}<span>{e(b)}</span></li>" for a, b in DATA["pipeline"]) + "</ol>\n"
     aws = f'<a href="{AWS}">AWS Well-Architected Framework</a>.'
     grid = lambda items, cls="": f'    <div class="grid{cls}">\n{small(items)}    </div>\n'
-    bands = (band("How I built it", NOTE.format(aws), flow + grid(DATA["pillars"], " six"), ' id="built"')
+    cards = f'    <div class="grid main">\n{main}    </div>\n'
+    planets = "".join(f'''    <a class="planet" style="--x:{p["wide"][0]};--y:{p["wide"][1]};--tx:{p["tall"][0]};--ty:{p["tall"][1]}" href="{e(link(p))}"><i data-c="{p["colour"]}"></i>{e(p["short"])}</a>\n''' for p in DATA["main"])
+    font = base64.b64encode((ROOT / "docs/art/vt323.woff2").read_bytes()).decode()
+    font = f"@font-face{{font-family:VT323;src:url(data:font/woff2;base64,{font}) format('woff2')}}\n"
+    bands = (band("My projects", "Every box opens its repository. More on my " + f'<a href="{HUB[:-1]}">GitHub profile</a>.', cards, ' id="projects"') + band("How I built it", NOTE.format(aws), flow + grid(DATA["pillars"], " six"), ' id="built"')
              + band("How I design systems", "Each principle opens the lines of code that apply it.", grid(DATA["principles"]))
              + band("Further out", "", grid(DATA["rest"])))
-    return {"main": main, "bands": bands}
+    return {"planets": planets, "bands": bands, "font": font}
 
 
 def readme():
@@ -75,7 +79,7 @@ def banner(text):
 def fill(path, parts):
     text = (ROOT / path).read_text(encoding="utf-8")
     for name, body in parts.items():
-        text, n = re.subn(rf"(<!-- build:{name} -->\n).*?(<!-- /build -->)", lambda m: m[1] + body + m[2], text, flags=re.S)
+        text, n = re.subn(rf"((?:<!--|/\*) build:{name} (?:-->|\*/)\n).*?((?:<!--|/\*) /build (?:-->|\*/))", lambda m: m[1] + body + m[2], text, flags=re.S)
         assert n == 1, f"{path}: expected one '{name}' section, found {n}"
     return text
 
