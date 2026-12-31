@@ -3,115 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sagarika's World: a tour with Sage the cat</title>
-<meta name="claude:search" content="An interactive tour of software projects set inside a 3D neural network drawn in glowing white dots on black. A sparkling dotted cat guide walks between ten exhibits, describes each project and answers typed questions. Has an auto tour and a split-screen VR view.">
-<meta name="description" content="Walk through Sagarika Mishra's AI and systems projects inside a glowing neural network, with a dotted cat who answers questions.">
+<title>Sagarika Mishra: my universe</title>
+<meta name="description" content="Distributed systems, machine learning and computer vision projects by Sagarika Mishra.">
+<meta property="og:title" content="Sagarika Mishra: my universe">
+<meta property="og:description" content="Distributed systems, machine learning and computer vision projects.">
+<meta property="og:image" content="https://sagm07.github.io/sagm07/art/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <style>
-:root{--bg:#000;--ink:#fff;--dim:#b9b9c6;--pink:#ff8ecb;--line:#6d6d7c}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
-button,input,select,a{font:inherit;color:inherit}
-button,select{min-height:44px;background:var(--bg);border:2px dotted var(--line);padding:8px 14px;cursor:pointer;border-radius:12px}
-button:hover,select:hover{border-color:var(--ink)}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
-header{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0;justify-content:space-between;pointer-events:none}
-header>*{pointer-events:auto}
-select{max-width:56vw;text-overflow:ellipsis}
-#panel{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:var(--bg);border:3px dotted var(--ink);border-radius:22px;padding:14px 18px 14px}
-h1{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;gap:12px}
-h1 span:last-child{color:var(--dim);font-weight:400;font-size:15px;white-space:nowrap}
-#say{min-height:4.5em;max-height:26vh;overflow:auto;margin:0;text-wrap:pretty}
-#say b{font-weight:400;border-radius:5px;padding:1px 4px;margin-right:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-#links{display:flex;flex-wrap:wrap;gap:2px 20px;margin:4px 0}
-#links a{color:var(--pink);text-decoration-style:dotted;text-underline-offset:5px;padding:6px 0}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
-#chips button{white-space:nowrap;flex:none;font-size:14px;color:var(--dim);padding:6px 12px}
-#chips button:hover{color:var(--ink)}
-form,.nav{display:flex;gap:8px}
-input{flex:1;min-width:0;background:transparent;border:2px dotted var(--line);padding:8px 12px;min-height:44px;border-radius:12px}
-input::placeholder{color:var(--dim);opacity:1}
-.nav{margin-top:8px}.nav button{flex:1;white-space:nowrap;padding:8px 6px}
-.nav .main{background:var(--ink);border:2px solid var(--ink);color:#000;font-weight:700}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body.vr #panel,body.vr #where{display:none}
-body.vr header{justify-content:center}
-@media(max-width:620px){#panel{padding:12px 14px}#say{min-height:6em;font-size:15px}#links{font-size:14px}}
-@media(max-height:560px){#chips,#links{display:none}#say{min-height:3em}}
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+:root{--ink:#fff;--dim:#c3c3cf;--pink:#ff8ecb;--line:#777788}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:1360px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px 64px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+#universe{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"a me b" "c cat d" "e cat f";min-height:calc(100vh - 40px)}
+#me{grid-area:me;text-align:center;align-self:center;padding:0 8px;text-shadow:0 0 12px #000,0 0 4px #000}
+h1{font-size:clamp(38px,4.2vw,58px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:0 0 12px}
+#me p{margin:0 auto 12px;max-width:27em;text-wrap:balance}
+#me a{font-weight:600;color:var(--pink);text-underline-offset:5px;display:inline-block;padding:8px}
+#cat{grid-area:cat}
+.box{display:flex;flex-direction:column;background:#000;border:3px dotted var(--line);border-radius:20px;overflow:hidden;text-decoration:none;transition:border-color .15s,transform .15s}
+.box:hover,.box:focus-visible{border-color:var(--ink);transform:translateY(-4px)}
+.box img{display:block;width:100%;flex:1 1 84px;height:84px;min-height:84px;object-fit:cover;object-position:50% 45%}
+.box div{padding:8px 16px 14px}
+.box h2,.box h3{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.box h2::after,.box h3::after{content:"\2197";color:var(--pink);font-weight:400}
+.box p{margin:5px 0 0;color:var(--dim);font-size:15px}
+.box p.field{color:var(--pink);font-size:14px;margin-top:1px}
+.box p.fact{color:var(--ink);font-weight:600}
+#more{margin-top:72px}
+#more>h2{font-size:32px;letter-spacing:-.025em;margin:0 0 18px;line-height:1.1}
+#rest{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#rest .box div{padding:14px 16px 16px}#rest h3{font-size:18px}
+@media(max-width:1080px){#universe{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"me me" "cat cat" "a b" "c d" "e f";min-height:0}#me{padding-top:28px}#cat{height:min(56vh,500px)}.box img{flex-basis:150px;height:150px}#rest{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main{padding-inline:16px}#universe{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "cat" "a" "b" "c" "d" "e" "f"}h1{font-size:44px}#cat{height:370px}#rest{grid-template-columns:minmax(0,1fr)}#more{margin-top:52px}}
+@media(prefers-reduced-motion:reduce){.box{transition:none}.box:hover{transform:none}}
 </style>
 </head>
 <body>
-<canvas id="view" role="img" aria-label="A neural network drawn in glowing dots. Sage, a sparkling cat, sits beside an exhibit for the current project."></canvas>
-<header>
-  <select id="where" aria-label="Jump to an exhibit"></select>
-  <button id="vr" aria-pressed="false">VR view</button>
-</header>
-<main id="panel">
-  <h1><span id="title"></span><span id="count"></span></h1>
-  <p id="say" aria-hidden="true"></p>
-  <p id="live" class="sr" aria-live="polite"></p>
-  <div id="links"></div>
-  <div id="chips" aria-label="Suggested questions"></div>
-  <form id="ask"><input id="q" autocomplete="off" maxlength="200" enterkeyhint="send" aria-label="Ask Sage a question" placeholder="Ask Sage a question"><button>Ask</button></form>
-  <div class="nav"><button id="prev">Back</button><button id="auto" aria-pressed="false">Auto tour</button><button id="next" class="main">Next</button></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <section id="universe" aria-label="Main projects">
+    <header id="me">
+      <h1>Sagarika Mishra</h1>
+      <p>I build distributed systems, machine learning tools and computer vision. Welcome to my universe.</p>
+      <a href="https://github.com/sagm07">GitHub profile</a>
+    </header>
+    <div id="cat"></div>
+    <a class="box" style="grid-area:a" href="https://github.com/sagm07/StreamForge">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/streamforge.png"><img src="art/streamforge.gif" alt="" width="880" height="330"></picture>
+      <div><h2>StreamForge</h2><p class="field">Distributed systems</p><p>Event streaming built from scratch in Java 21, with replication and leader failover.</p><p class="fact">258 tests passing</p></div>
+    </a>
+    <a class="box" style="grid-area:b" href="https://github.com/sagm07/bloop">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/bloop.png"><img src="art/bloop.gif" alt="" width="880" height="330"></picture>
+      <div><h2>Bloop</h2><p class="field">AI agents</p><p>An AI agent that finds where a model fails, and why.</p><p class="fact">Metrics come from code, never the LLM</p></div>
+    </a>
+    <a class="box" style="grid-area:c" href="https://github.com/sagm07/NeuralSceneReconstruction">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/reconstruction.png"><img src="art/reconstruction.gif" alt="" width="880" height="330"></picture>
+      <div><h2>NeuralScene Reconstruction</h2><p class="field">Computer vision</p><p>Turns a moving webcam into a live 3D point cloud.</p><p class="fact">Up to 2,000 features tracked per frame</p></div>
+    </a>
+    <a class="box" style="grid-area:d" href="https://github.com/sagm07/SolarOS">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/solaros.png"><img src="art/solaros.gif" alt="" width="880" height="330"></picture>
+      <div><h2>SolarOS</h2><p class="field">Machine learning</p><p>Decides when cleaning a solar farm is worth it, from NASA weather data.</p><p class="fact">XGBoost, Monte Carlo and dynamic programming</p></div>
+    </a>
+    <a class="box" style="grid-area:e" href="https://github.com/sagm07/marinecommand">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/marine.png"><img src="art/marine.gif" alt="" width="880" height="330"></picture>
+      <div><h2>Marine Command</h2><p class="field">Real-time systems</p><p>Live vessel tracking, with geofence rules inside PostGIS.</p><p class="fact">Saves every alert before sending it</p></div>
+    </a>
+    <a class="box" style="grid-area:f" href="https://github.com/sagm07/4thrv.ai">
+      <picture style="display:contents"><source media="(prefers-reduced-motion:reduce)" srcset="art/4thrv.png"><img src="art/4thrv.gif" alt="" width="880" height="330"></picture>
+      <div><h2>4thrv.ai</h2><p class="field">LLM apps</p><p>A study companion that adapts when practice turns into stress.</p><p class="fact">Checks its own replies for quality</p></div>
+    </a>
+  </section>
+  <section id="more">
+    <h2>Further out</h2>
+    <div id="rest">
+      <a class="box" href="https://github.com/sagm07/kornia-rs/tree/feat/smol-vlm2-onnx-example/examples/smol_vlm2_onnx"><div><h3>kornia-rs</h3><p>SmolVLM2&#x27;s vision encoder on ONNX Runtime, in Rust. On my fork.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/reddit-agent"><div><h3>reddit-agent</h3><p>A local model shortlists leads. A person reviews and sends every reply.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/scrapedcasestudy"><div><h3>scrapedcasestudy</h3><p>350 marketing case studies, each kept with its sources.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/FAIObservation"><div><h3>FAIObservation</h3><p>AI fundamentals, from graph search to clustering.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/kickload_dashboard"><div><h3>KickLoad</h3><p>A Flutter app for load test results. Team project.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/MindBridge"><div><h3>MindBridge</h3><p>A student wellbeing platform. Team project.</p></div></a>
+      <a class="box" href="https://github.com/sagm07/UrjaBandhu"><div><h3>UrjaBandhu</h3><p>Helps people understand electricity bills. Team project.</p></div></a>
+    </div>
+  </section>
 </main>
-<script src="sage.js?v=2"></script>
-<script src="world.js?v=2"></script>
+<script src="world.js?v=3"></script>
 <script>
-const $ = id => document.getElementById(id), { stops, answer } = SAGE;
-const world = World($("view")), st = world.state, calm = matchMedia("(prefers-reduced-motion: reduce)");
-let here = 0, typing, waiting, auto = false, autoTimer, pending;
-
-stops.forEach((s, i) => $("where").add(new Option(`${i}. ${s.title}`, i)));
-function pad() { st.pad = Math.min(.68, ($("panel").offsetHeight + 12) / innerHeight); }
-function speak(text) {
-  clearInterval(typing); clearTimeout(autoTimer); $("live").textContent = text; $("say").scrollTop = 0;
-  const done = () => { clearInterval(typing); $("say").textContent = text; st.talk = false; if (auto) autoTimer = setTimeout(() => here < stops.length - 1 ? go(here + 1) : setAuto(false), 3500); };
-  if (calm.matches) return done();
-  let n = 0; st.talk = true; const shown = document.createElement("span"), rest = document.createElement("span"); rest.style.visibility = "hidden"; rest.textContent = text; $("say").replaceChildren(shown, rest); pad();
-  typing = setInterval(() => { n += 2; if (n >= text.length) done(); else { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); } }, 34);
-  $("say").onclick = done;
+const world = World(document.getElementById("sky")), st = world.state, cat = document.getElementById("cat");
+function place() {
+  const b = cat.getBoundingClientRect(), wide = innerWidth > 1080;
+  st.scroll = scrollY; st.cx = b.left + b.width / 2 - (wide ? 0 : 10); st.size = Math.min(b.height * (wide ? .56 : .6), b.width * .68); st.cy = b.top + scrollY + b.height * (wide ? .4 : .47);
 }
-function links(list) {
-  $("links").replaceChildren(...list.map(([t, u]) => Object.assign(document.createElement("a"), { textContent: t, href: u, target: "_blank", rel: "noopener" })));
-}
-function show(i) {
-  const s = stops[here = i]; $("title").textContent = s.title; $("count").textContent = `${i} / ${stops.length - 1}`;
-  $("where").value = i; $("prev").disabled = i === 0; $("next").textContent = i === stops.length - 1 ? "Start again" : "Next"; links(s.links);
-  $("chips").replaceChildren(...s.ask.map(q => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: q }); b.onclick = () => ask(q); return b; }));
-  $("chips").scrollLeft = 0; pad();
-}
-function go(i, text) {
-  clearTimeout(waiting); clearTimeout(autoTimer); st.think = false;
-  text = text || stops[i].say; if (i === here && st.k === 1) return speak(text);
-  clearInterval(typing); st.talk = false; pending = text; show(i); $("say").textContent = "Follow me..."; world.go(i);
-}
-world.onarrive = () => { if (pending) speak(pending); pending = null; };
-function ask(q) {
-  setAuto(false); clearInterval(typing); st.talk = false; st.think = true; const tokens = SAGE.focus(q).map(([w, k]) => { const b = document.createElement("b"); b.textContent = w; b.style.background = `rgba(255,142,203,${(k * .8).toFixed(2)})`; if (k > .8) b.style.color = "#000"; return b; });
-  $("say").replaceChildren("Weighing your words: ", ...tokens.flatMap(b => [b, " "]));
-  clearTimeout(waiting); waiting = setTimeout(() => { const a = answer(q, here); st.think = false; go(a.stop, a.text); if (a.link) links([a.link, ...stops[a.stop].links.filter(l => l !== a.link)]); pad(); }, calm.matches ? 300 : 1500);
-}
-function setAuto(on) { auto = on; $("auto").setAttribute("aria-pressed", on); $("auto").textContent = on ? "Stop tour" : "Auto tour"; clearTimeout(autoTimer); }
-$("ask").onsubmit = e => { e.preventDefault(); const q = $("q").value.trim(); if (!q) return $("q").focus(); $("q").value = ""; if (matchMedia("(pointer:coarse)").matches) $("q").blur(); ask(q); };
-const step = d => { setAuto(false); const n = here + d; go(n >= stops.length ? 0 : Math.max(0, n)); };
-$("next").onclick = () => step(1); $("prev").onclick = () => step(-1);
-$("where").onchange = e => { setAuto(false); go(+e.target.value); };
-$("auto").onclick = () => { setAuto(!auto); if (auto) go(here === stops.length - 1 ? 0 : here + (st.talk ? 0 : 1)); };
-$("vr").onclick = () => { st.stereo = !st.stereo; document.body.classList.toggle("vr", st.stereo); $("vr").setAttribute("aria-pressed", st.stereo); $("vr").textContent = st.stereo ? "Exit VR view" : "VR view"; };
-addEventListener("keydown", e => { if (/INPUT|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); if (e.key === "Escape" && st.stereo) $("vr").click(); if (e.key === "/") { e.preventDefault(); $("q").focus(); } });
-let drag; const cv = $("view");
-cv.onpointerdown = e => { drag = [e.clientX, e.clientY, st.yaw, st.pitch, 0]; world.dragging = true; cv.setPointerCapture(e.pointerId); };
-cv.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[4] = Math.max(drag[4], Math.hypot(dx, dy)); st.yaw = Math.max(-1.3, Math.min(1.3, drag[2] + dx / innerWidth * 2)); st.pitch = Math.max(-.35, Math.min(.5, drag[3] + dy / innerHeight * 1.2)); };
-cv.onpointerup = cv.onpointercancel = () => { if (drag && drag[4] < 6 && st.stereo) step(1); drag = null; world.dragging = false; };
-addEventListener("resize", pad);
-const slug = s => s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const linked = Math.max(0, stops.findIndex(s => slug(s) === location.hash.slice(1)));
-st.from = st.to = linked; show(linked); speak(stops[linked].say); world.start();
-addEventListener("hashchange", () => { const i = stops.findIndex(s => slug(s) === location.hash.slice(1)); if (i >= 0) go(i); });
+place(); addEventListener("scroll", place, { passive: true }); addEventListener("resize", place); new ResizeObserver(place).observe(document.body);
+addEventListener("pointermove", e => { st.look = Math.max(-.5, Math.min(.5, (e.clientX - st.cx) / innerWidth)); });
+world.start();
 </script>
 </body>
 </html>
